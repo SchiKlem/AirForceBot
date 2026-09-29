@@ -149,4 +149,4 @@ pm2 restart airforcebot
 
 ---
 
-<p align="center">Gebaut mit 🩸 für die AirForce1</p>
+<p align="center">Gebaut mit ❤️ für die AirForce1</p>
