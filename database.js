@@ -1,0 +1,65 @@
+const Database = require('better-sqlite3');
+const path = require('node:path');
+
+// Erstellt eine Datei "bot_daten.db" im Hauptordner
+const dbPath = path.join(__dirname, 'bot_daten.db');
+const db = new Database(dbPath);
+
+// Tabellen vorbereiten
+db.exec(`
+    -- Tabelle für Server-Einstellungen (Willkommen, Regeln, GIF, AutoRole)
+    CREATE TABLE IF NOT EXISTS server_config (
+        guild_id TEXT PRIMARY KEY,
+        welcome_channel_id TEXT,
+        welcome_message TEXT,
+        rules_channel_id TEXT,
+        welcome_gif_url TEXT,
+        auto_role_id TEXT
+    );
+
+    -- Tabelle für die Skin-Codes der User
+    CREATE TABLE IF NOT EXISTS skins (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT,
+        skin_name TEXT,
+        skin_code TEXT
+    );
+
+    -- Tabelle für den "Regeln akzeptiert"-Button
+    CREATE TABLE IF NOT EXISTS verify_config (
+        guild_id TEXT PRIMARY KEY,
+        verify_role_id TEXT
+    );
+
+    -- Tabelle für die überwachten Isle-Server
+    CREATE TABLE IF NOT EXISTS isle_servers (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT,
+        label TEXT,
+        host TEXT,
+        port INTEGER
+    );
+
+    -- Tabelle für das Live-Status-Panel (welche Nachricht aktualisiert werden muss)
+    CREATE TABLE IF NOT EXISTS isle_panels (
+        guild_id TEXT PRIMARY KEY,
+        channel_id TEXT,
+        message_id TEXT
+    );
+`);
+
+try {
+    db.exec('ALTER TABLE skins ADD COLUMN dino_type TEXT');
+} catch (error) {
+    // Spalte existiert schon, kann ignoriert werden
+}
+
+try {
+    db.exec('ALTER TABLE isle_servers ADD COLUMN icon_url TEXT');
+} catch (error) {
+    // Spalte existiert schon, kann ignoriert werden
+}
+
+console.log('📦 Datenbank erfolgreich geladen und bereit!');
+
+module.exports = db;
