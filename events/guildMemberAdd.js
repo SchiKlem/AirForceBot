@@ -1,5 +1,6 @@
-const { Events, EmbedBuilder } = require('discord.js');
+const { Events } = require('discord.js');
 const db = require('../database.js');
+const { buildWelcomeEmbed } = require('../welcomeEmbed.js');
 
 module.exports = {
     name: Events.GuildMemberAdd,
@@ -24,20 +25,7 @@ module.exports = {
         const channel = member.guild.channels.cache.get(config.welcome_channel_id);
         if (!channel) return;
 
-        const finalMessage = config.welcome_message.replace('{user}', `<@${member.id}>`);
-
-        const welcomeEmbed = new EmbedBuilder()
-            .setColor('#8B0000')
-            .setTitle(`Willkommen auf dem Server! ✈️`)
-            .setDescription(`${finalMessage}\n\nBitte lies dir die Regeln in <#${config.rules_channel_id}> durch.`)
-            .addFields({
-                name: '📌 Wichtige Kanäle',
-                value: '🎨 Skins: <#1552656740951261344>\n🤡 Memes: <#1551962263999615028>\n💬 Chat: <#1551962258119204866>\n📍 Links: <#1551962252687442071>',
-            })
-            .setThumbnail(member.user.displayAvatarURL({ dynamic: true, size: 512 }))
-            .setImage(config.welcome_gif_url)
-            .setFooter({ text: `Wir sind jetzt ${member.guild.memberCount} Mitglieder!` })
-            .setTimestamp();
+        const welcomeEmbed = buildWelcomeEmbed(config, member.user, member.guild);
 
         try {
             // Ping außerhalb des Embeds, damit die Benachrichtigung ankommt

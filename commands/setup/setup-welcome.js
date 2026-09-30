@@ -32,9 +32,15 @@ module.exports = {
         const message = interaction.options.getString('nachricht');
         const guildId = interaction.guild.id;
 
+        // Upsert statt INSERT OR REPLACE, damit AutoRole und Kanal-Liste erhalten bleiben
         const insert = db.prepare(`
-            INSERT OR REPLACE INTO server_config (guild_id, welcome_channel_id, rules_channel_id, welcome_gif_url, welcome_message) 
+            INSERT INTO server_config (guild_id, welcome_channel_id, rules_channel_id, welcome_gif_url, welcome_message)
             VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(guild_id) DO UPDATE SET
+                welcome_channel_id = excluded.welcome_channel_id,
+                rules_channel_id = excluded.rules_channel_id,
+                welcome_gif_url = excluded.welcome_gif_url,
+                welcome_message = excluded.welcome_message
         `);
         
         try {

@@ -8,10 +8,22 @@ const {
 } = require("discord.js");
 const db = require("../database.js");
 const { buildSkinsPage } = require("../skinsView.js");
+const { channelNamesToMentions } = require("../welcomeEmbed.js");
 
 module.exports = {
   name: Events.InteractionCreate,
   async execute(interaction) {
+    // Alle Funktionen sind pro Server gespeichert, in DMs gibt es nichts zu tun
+    if (!interaction.inGuild()) {
+      if (interaction.isRepliable()) {
+        await interaction.reply({
+          content: "❌ Dieser Bot funktioniert nur auf Servern, nicht in DMs.",
+          ephemeral: true,
+        });
+      }
+      return;
+    }
+
     // Slash-Befehle
     if (interaction.isChatInputCommand()) {
       const command = interaction.client.commands.get(interaction.commandName);
@@ -110,7 +122,10 @@ module.exports = {
 
     // Panel-Button: "Skins anzeigen"
     if (interaction.isButton() && interaction.customId === "skin_panel_list") {
-      return interaction.reply({ ...buildSkinsPage(0), ephemeral: true });
+      return interaction.reply({
+        ...buildSkinsPage(interaction.guild.id, 0),
+        ephemeral: true,
+      });
     }
 
     // Formular abgeschickt -> Skin speichern
@@ -123,8 +138,10 @@ module.exports = {
       const code = interaction.fields.getTextInputValue("skin_code").trim();
 
       const existing = db
-        .prepare("SELECT * FROM skins WHERE skin_name = ? COLLATE NOCASE")
-        .get(name);
+        .prepare(
+          "SELECT * FROM skins WHERE guild_id = ? AND skin_name = ? COLLATE NOCASE",
+        )
+        .get(interaction.guild.id, name);
       if (existing) {
         return interaction.reply({
           content: `❌ Für **${name}** gibt es schon einen Code.`,
@@ -133,8 +150,8 @@ module.exports = {
       }
 
       db.prepare(
-        "INSERT INTO skins (user_id, skin_name, skin_code, dino_type) VALUES (?, ?, ?, ?)",
-      ).run(interaction.user.id, name, code, dino);
+        "INSERT INTO skins (guild_id, user_id, skin_name, skin_code, dino_type) VALUES (?, ?, ?, ?, ?)",
+      ).run(interaction.guild.id, interaction.user.id, name, code, dino);
 
       return interaction.reply({
         content: `✅ **${name}** (${dino}) wurde hinzugefügt! Zu finden über den "Skins anzeigen"-Button.`,
@@ -148,7 +165,9 @@ module.exports = {
       interaction.customId.startsWith("skin_select_")
     ) {
       const skinId = interaction.values[0];
-      const skin = db.prepare("SELECT * FROM skins WHERE id = ?").get(skinId);
+      const skin = db
+        .prepare("SELECT * FROM skins WHERE id = ? AND guild_id = ?")
+        .get(skinId, interaction.guild.id);
 
       if (!skin) {
         return interaction.reply({
@@ -195,7 +214,30 @@ module.exports = {
         interaction.customId.replace("skins_page_", ""),
         10,
       );
-      return interaction.update(buildSkinsPage(page));
+      return interaction.update(buildSkinsPage(interaction.guild.id, page));
+    }
+
+    // Formular von /setup-welcome-kanaele abgeschickt
+    if (
+      interaction.isModalSubmit() &&
+      interaction.customId === "welcome_channels_modal"
+    ) {
+      const raw = interaction.fields
+        .getTextInputValue("welcome_channels_text")
+        .trim();
+      const text = raw ? channelNamesToMentions(raw, interaction.guild) : null;
+
+      db.prepare(
+        `INSERT INTO server_config (guild_id, welcome_channels_text) VALUES (?, ?)
+         ON CONFLICT(guild_id) DO UPDATE SET welcome_channels_text = excluded.welcome_channels_text`,
+      ).run(interaction.guild.id, text);
+
+      return interaction.reply({
+        content: text
+          ? `✅ Kanal-Liste gespeichert. So erscheint sie in der Willkommensnachricht:\n\n${text}\n\nTeste es mit \`/test-welcome\`.`
+          : "✅ Die Kanal-Liste wird in der Willkommensnachricht nicht mehr angezeigt.",
+        ephemeral: true,
+      });
     }
   },
 };

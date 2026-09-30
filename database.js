@@ -60,6 +60,27 @@ try {
     // Spalte existiert schon, kann ignoriert werden
 }
 
+// Daten aus der Zeit vor dem Multi-Server-Umbau gehören alle zum AirForce-Server
+const LEGACY_GUILD_ID = '1551961285376221215';
+
+try {
+    db.exec('ALTER TABLE skins ADD COLUMN guild_id TEXT');
+} catch (error) {
+    // Spalte existiert schon, kann ignoriert werden
+}
+db.prepare('UPDATE skins SET guild_id = ? WHERE guild_id IS NULL').run(LEGACY_GUILD_ID);
+
+try {
+    db.exec('ALTER TABLE server_config ADD COLUMN welcome_channels_text TEXT');
+    // Nur beim ersten Anlegen: bisher fest eingebaute Kanal-Liste übernehmen
+    db.prepare('UPDATE server_config SET welcome_channels_text = ? WHERE guild_id = ?').run(
+        '🎨 Skins: <#1552656740951261344>\n🤡 Memes: <#1551962263999615028>\n💬 Chat: <#1551962258119204866>\n📍 Links: <#1551962252687442071>',
+        LEGACY_GUILD_ID,
+    );
+} catch (error) {
+    // Spalte existiert schon, kann ignoriert werden
+}
+
 console.log('📦 Datenbank erfolgreich geladen und bereit!');
 
 module.exports = db;

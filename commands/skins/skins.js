@@ -7,7 +7,7 @@ module.exports = {
         .setDescription('Zeigt alle verfügbaren Skin-Codes an'),
 
     async execute(interaction) {
-        const page = buildSkinsPage(0);
+        const page = buildSkinsPage(interaction.guild.id, 0);
         await interaction.reply(page);
     },
 };

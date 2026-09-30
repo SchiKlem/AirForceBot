@@ -3,8 +3,8 @@ const db = require('./database.js');
 
 const PAGE_SIZE = 25;
 
-function buildSkinsPage(page = 0) {
-    const all = db.prepare('SELECT * FROM skins ORDER BY skin_name COLLATE NOCASE').all();
+function buildSkinsPage(guildId, page = 0) {
+    const all = db.prepare('SELECT * FROM skins WHERE guild_id = ? ORDER BY skin_name COLLATE NOCASE').all(guildId);
     const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
     const safePage = Math.min(Math.max(page, 0), totalPages - 1);
     const pageItems = all.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);

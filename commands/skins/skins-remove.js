@@ -13,7 +13,8 @@ module.exports = {
 
     async execute(interaction) {
         const name = interaction.options.getString('name').trim();
-        const existing = db.prepare('SELECT * FROM skins WHERE skin_name = ? COLLATE NOCASE').get(name);
+        const existing = db.prepare('SELECT * FROM skins WHERE guild_id = ? AND skin_name = ? COLLATE NOCASE')
+            .get(interaction.guild.id, name);
 
         if (!existing) {
             return interaction.reply({ content: `❌ Kein Skin namens **${name}** gefunden.`, ephemeral: true });
