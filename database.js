@@ -60,6 +60,13 @@ db.exec(`
         guild_id TEXT,
         owner_id TEXT
     );
+
+    -- Tabelle für den Bot-Guide-Kanal (welche Nachricht beim Aktualisieren bearbeitet wird)
+    CREATE TABLE IF NOT EXISTS bot_guide (
+        guild_id TEXT PRIMARY KEY,
+        channel_id TEXT,
+        message_id TEXT
+    );
 `);
 
 try {
