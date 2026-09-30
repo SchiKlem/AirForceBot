@@ -71,6 +71,12 @@ async function updateAllPanels(client) {
             const embeds = await buildStatusEmbeds(panel.guild_id);
             await message.edit({ embeds });
         } catch (error) {
+            // 10003 = Unknown Channel, 10008 = Unknown Message: Panel wurde gelöscht, Eintrag entfernen
+            if (error.code === 10003 || error.code === 10008) {
+                db.prepare('DELETE FROM isle_panels WHERE guild_id = ?').run(panel.guild_id);
+                console.warn(`Isle-Panel (Guild ${panel.guild_id}) existiert nicht mehr, Eintrag wurde entfernt.`);
+                continue;
+            }
             console.error(`Fehler beim Aktualisieren des Isle-Panels (Guild ${panel.guild_id}): ${error}`);
         }
     }
