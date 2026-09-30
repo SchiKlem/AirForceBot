@@ -1,5 +1,6 @@
 const { Events } = require('discord.js');
 const { updateAllPanels } = require('../isleStatus.js');
+const { cleanupTempChannels } = require('../tempVoice.js');
 
 module.exports = {
     name: Events.ClientReady,
@@ -11,5 +12,8 @@ module.exports = {
         // Isle-Server-Panels alle 2 Minuten aktualisieren
         updateAllPanels(client);
         setInterval(() => updateAllPanels(client), 2 * 60 * 1000);
+
+        // Temporäre Sprachkanäle löschen, die leer wurden, während der Bot offline war
+        cleanupTempChannels(client);
     },
 };

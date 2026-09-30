@@ -46,6 +46,20 @@ db.exec(`
         channel_id TEXT,
         message_id TEXT
     );
+
+    -- Tabelle für den "Kanal erstellen"-Sprachkanal pro Server
+    CREATE TABLE IF NOT EXISTS tempvoice_config (
+        guild_id TEXT PRIMARY KEY,
+        creator_channel_id TEXT,
+        category_id TEXT
+    );
+
+    -- Tabelle für die aktuell existierenden temporären Sprachkanäle
+    CREATE TABLE IF NOT EXISTS temp_channels (
+        channel_id TEXT PRIMARY KEY,
+        guild_id TEXT,
+        owner_id TEXT
+    );
 `);
 
 try {
