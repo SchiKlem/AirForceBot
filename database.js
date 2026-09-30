@@ -67,6 +67,40 @@ db.exec(`
         channel_id TEXT,
         message_id TEXT
     );
+
+    -- Tabelle für das Bewerbungssystem pro Server
+    CREATE TABLE IF NOT EXISTS application_config (
+        guild_id TEXT PRIMARY KEY,
+        panel_channel_id TEXT,
+        review_channel_id TEXT,
+        voter_role_id TEXT,
+        questions TEXT,
+        kick_on_reject INTEGER DEFAULT 1
+    );
+
+    -- Tabelle für die eingegangenen Bewerbungen (status: open, accepted, rejected, left)
+    CREATE TABLE IF NOT EXISTS applications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT,
+        user_id TEXT,
+        answers TEXT,
+        status TEXT DEFAULT 'open',
+        review_channel_id TEXT,
+        review_message_id TEXT,
+        created_at INTEGER,
+        joined_at INTEGER,
+        decided_by TEXT,
+        decided_at INTEGER,
+        reason TEXT
+    );
+
+    -- Tabelle für die Stimmen der Clan-Mitglieder (vote: 1 = dafür, -1 = dagegen)
+    CREATE TABLE IF NOT EXISTS application_votes (
+        application_id INTEGER,
+        user_id TEXT,
+        vote INTEGER,
+        PRIMARY KEY (application_id, user_id)
+    );
 `);
 
 try {
@@ -77,6 +111,12 @@ try {
 
 try {
     db.exec('ALTER TABLE isle_servers ADD COLUMN icon_url TEXT');
+} catch (error) {
+    // Spalte existiert schon, kann ignoriert werden
+}
+
+try {
+    db.exec('ALTER TABLE application_config ADD COLUMN ping_role_id TEXT');
 } catch (error) {
     // Spalte existiert schon, kann ignoriert werden
 }

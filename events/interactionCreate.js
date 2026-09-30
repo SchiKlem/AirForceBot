@@ -10,6 +10,7 @@ const db = require("../database.js");
 const { buildSkinsPage } = require("../skinsView.js");
 const { channelNamesToMentions } = require("../welcomeEmbed.js");
 const { handleTempVoiceInteraction } = require("../tempVoice.js");
+const { handleApplicationInteraction } = require("../applications.js");
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -56,6 +57,22 @@ module.exports = {
         if (interaction.deferred) {
           await interaction.editReply({ content });
         } else if (!interaction.replied) {
+          await interaction.reply({ content, ephemeral: true });
+        }
+      }
+      return;
+    }
+
+    // Bewerbungssystem (Panel, Formular, Abstimmung, Entscheidung)
+    if (interaction.customId?.startsWith("apply_")) {
+      try {
+        await handleApplicationInteraction(interaction);
+      } catch (error) {
+        console.error(`Fehler im Bewerbungssystem: ${error}`);
+        const content = "❌ Das hat nicht geklappt. Hat der Bot die nötigen Rechte?";
+        if (interaction.deferred || interaction.replied) {
+          await interaction.followUp({ content, ephemeral: true });
+        } else {
           await interaction.reply({ content, ephemeral: true });
         }
       }
