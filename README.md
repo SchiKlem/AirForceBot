@@ -143,6 +143,9 @@ pm2 restart airforcebot
 | `/zitat-loeschen` | Zitierte Person, Speichernder, Mods | Zitat löschen |
 | `/setup-zitate` | Admin | Zitate-Wand mit Panel erstellen (legt den Kanal an oder nutzt einen vorhandenen) |
 | `/remove-zitate` | Admin | Zitate-Wand abschalten (Zitate bleiben gespeichert) |
+| `/setup-stats` | Admin | Stats-Kategorie mit Live-Kanälen erstellen (Voice-Zeit, Nachrichten, Bilder, …) |
+| `/remove-stats` | Admin | Stats-Kategorie löschen (gezählte Daten bleiben erhalten) |
+| `/stats` | Jeder | Bestenlisten des Servers anzeigen (Top 5 je Statistik) |
 
 ---
 

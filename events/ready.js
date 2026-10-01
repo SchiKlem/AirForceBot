@@ -1,6 +1,7 @@
 const { Events } = require('discord.js');
 const { updateAllPanels } = require('../isleStatus.js');
 const { cleanupTempChannels } = require('../tempVoice.js');
+const { tickVoice, updateStatsChannels, VOICE_TICK_SECONDS } = require('../stats.js');
 
 module.exports = {
     name: Events.ClientReady,
@@ -15,5 +16,16 @@ module.exports = {
 
         // Temporäre Sprachkanäle löschen, die leer wurden, während der Bot offline war
         cleanupTempChannels(client);
+
+        // Voice-Zeit jede Minute zählen, Stats-Kanäle alle 10 Minuten umbenennen
+        setInterval(() => {
+            try {
+                tickVoice(client);
+            } catch (error) {
+                console.error(`Fehler beim Zählen der Voice-Zeit: ${error}`);
+            }
+        }, VOICE_TICK_SECONDS * 1000);
+        updateStatsChannels(client);
+        setInterval(() => updateStatsChannels(client), 10 * 60 * 1000);
     },
 };

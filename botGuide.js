@@ -150,6 +150,7 @@ function buildGuideEmbeds(guild, botName) {
         '`/skin-add` Einen neuen Skin-Code teilen',
         '`/zitat` Ein zufälliges Zitat anzeigen',
         '`/zitat-loeschen` Ein Zitat löschen',
+        '`/stats` Bestenlisten des Servers anzeigen',
     ];
     if (isleServerCount > 0) commands.push('`/isle-status` Aktuellen Serverstatus abrufen');
     commands.push('`/status` Prüfen, ob der Bot einsatzbereit ist');

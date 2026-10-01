@@ -124,6 +124,24 @@ db.exec(`
         guild_id TEXT PRIMARY KEY,
         channel_id TEXT
     );
+
+    -- Tabelle für die Aktivität pro Person und Monat (month: "2026-10")
+    CREATE TABLE IF NOT EXISTS user_stats (
+        guild_id TEXT,
+        user_id TEXT,
+        month TEXT,
+        voice_seconds INTEGER DEFAULT 0,
+        messages INTEGER DEFAULT 0,
+        images INTEGER DEFAULT 0,
+        PRIMARY KEY (guild_id, user_id, month)
+    );
+
+    -- Tabelle für die Stats-Kategorie (channels: JSON mit Statistik -> Kanal-ID)
+    CREATE TABLE IF NOT EXISTS stats_config (
+        guild_id TEXT PRIMARY KEY,
+        category_id TEXT,
+        channels TEXT
+    );
 `);
 
 try {
