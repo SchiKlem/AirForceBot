@@ -27,6 +27,33 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 - `/isle-status` zeigt den aktuellen Status auf Zuruf
 - `/setup-isle-panel` postet ein Panel, das sich **automatisch alle 2 Minuten selbst aktualisiert**, inklusive Server-Icon, Spieleranzahl und Map
 
+### 🔊 Temporäre Sprachkanäle
+- `/setup-tempvoice` legt einen "Kanal erstellen"-Sprachkanal fest. Wer ihn betritt, bekommt automatisch einen **eigenen Sprachkanal**
+- Steuerpanel im Kanal-Chat: **Umbenennen**, **Personenlimit**, **Personen entfernen** und **Kanal übernehmen**, wenn der Besitzer geht
+- Leere Kanäle werden automatisch gelöscht, auch die, die leer wurden, während der Bot offline war
+
+### 📝 Bewerbungssystem mit Community-Abstimmung
+- `/setup-bewerbung` postet ein Panel mit **Jetzt bewerben**-Button, Bewerbungen landen in einem Clan-Kanal
+- Bis zu 5 eigene Fragen über `/setup-bewerbung-fragen`, optional eine Ping-Rolle für neue Bewerbungen
+- Clan-Mitglieder ab einem festgelegten Rang stimmen **anonym** mit 👍 / 👎 ab, Admins sehen, wer wie gestimmt hat
+- Admins entscheiden final: Annahme vergibt AutoRole und Willkommensnachricht, Ablehnung schickt die Begründung per DM, optional mit Kick
+
+### 💬 Zitate
+- Nachrichten per **Rechtsklick → Apps → Zitat speichern** festhalten, inklusive Bildern
+- `/setup-zitate` erstellt eine **Zitate-Wand**: Kanal mit Panel, über das man per Formular Zitate hinzufügt (Person, Zitat, optionaler Kontext). Ideal für Sprüche aus dem Voice
+- `/zitat` zeigt ein zufälliges Zitat, optional von einer bestimmten Person oder per Nummer, mit **🎲 Noch eins**-Button
+- Löschen dürfen die zitierte Person, wer das Zitat gespeichert hat, und Mods
+
+### 📊 Server-Stats
+- `/setup-stats` erstellt oben im Server eine Kategorie mit gesperrten Kanälen, deren **Namen die Stats live anzeigen** (Aktualisierung alle 10 Minuten):
+  - Mitgliederzahl, meiste Voice-Zeit, meiste Nachrichten, meiste Bilder, meistzitiert, am längsten dabei
+- `/stats` zeigt die **Top 5** jeder Statistik
+- Gezählt wird pro Monat, Bots und der AFK-Kanal zählen nicht mit
+
+### 📖 Bot-Guide
+- `/setup-bot-guide` erstellt einen schreibgeschützten Kanal, der alle Funktionen des Bots erklärt
+- Zeigt nur, was auf dem Server tatsächlich eingerichtet ist. Erneut ausführen aktualisiert den Guide
+
 ---
 
 ## 🛠️ Tech-Stack
@@ -46,20 +73,30 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 ```
 AirForceBot/
 ├── commands/
-│   ├── general/          # Allgemeine Befehle (z. B. Status)
-│   ├── setup/             # Willkommen, Regeln-Button, AutoRole
-│   ├── skins/              # Skin-Datenbank & Panel
-│   └── isle/                # Isle-Server-Verwaltung & Status
+│   ├── general/               # Für alle: Status, Stats-Bestenlisten
+│   ├── setup/                 # Admin-Einrichtung: Willkommen, Regeln, AutoRole, Temp-Voice,
+│   │                          #   Bewerbungen, Bot-Guide, Stats (jeweils setup-/remove-)
+│   ├── skins/                 # Skin-Datenbank & Panel
+│   ├── isle/                  # Isle-Server-Verwaltung & Status
+│   └── zitate/                # Zitate speichern, anzeigen, löschen & Zitate-Wand
 ├── events/
-│   ├── guildMemberAdd.js  # Willkommen + AutoRole
-│   ├── interactionCreate.js # Slash-Commands, Buttons, Modals, Select-Menus
-│   └── ready.js            # Login-Bestätigung + Panel-Update-Timer
-├── database.js            # SQLite-Setup & Tabellen
-├── isleStatus.js           # Server-Query-Logik & Embed-Bau
-├── skinsView.js             # Skin-Listen-Ansicht mit Pagination
-├── deploy-commands.js       # Registriert Slash-Commands bei Discord
-├── index.js                # Bot-Einstiegspunkt
-└── .env                     # Zugangsdaten (nicht im Repo)
+│   ├── guildMemberAdd.js      # Willkommen + AutoRole
+│   ├── interactionCreate.js   # Slash-Commands, Rechtsklick-Befehle, Buttons, Formulare, Menüs
+│   ├── messageCreate.js       # Zählt Nachrichten & Bilder für die Stats
+│   ├── ready.js               # Login + Timer (Isle-Panel, Voice-Zeit, Stats-Kanäle)
+│   └── voiceStateUpdate.js    # Temporäre Sprachkanäle erstellen & aufräumen
+├── applications.js            # Bewerbungssystem mit Community-Abstimmung
+├── botGuide.js                # Baut den Bot-Guide je nach eingerichteten Funktionen
+├── isleStatus.js              # Server-Query-Logik & Embed-Bau
+├── quotes.js                  # Zitate: Anzeige, Formular, Zitate-Wand-Panel
+├── skinsView.js               # Skin-Listen-Ansicht mit Pagination
+├── stats.js                   # Aktivität zählen, Bestenlisten & Stats-Kanäle
+├── tempVoice.js               # Temporäre Sprachkanäle mit Steuerpanel
+├── welcomeEmbed.js            # Willkommensnachricht bauen
+├── database.js                # SQLite-Setup & Tabellen
+├── deploy-commands.js         # Registriert Slash-Commands bei Discord
+├── index.js                   # Bot-Einstiegspunkt
+└── .env                       # Zugangsdaten (nicht im Repo)
 ```
 
 ---
@@ -122,30 +159,46 @@ pm2 restart airforcebot
 
 ---
 
-## 📜 Wichtige Slash-Commands
+## 📜 Alle Befehle
 
-| Befehl | Berechtigung | Beschreibung |
+**Für alle**
+
+| Befehl | Beschreibung |
+|---|---|
+| `/status` | Prüfen, ob der Bot einsatzbereit ist |
+| `/skins` | Skin-Liste anzeigen |
+| `/skin-add` | Skin-Code hinzufügen |
+| `/isle-status` | Aktuellen Status der Isle-Server abrufen |
+| Rechtsklick → Apps → `Zitat speichern` | Nachricht als Zitat speichern |
+| `/zitat` | Zufälliges Zitat anzeigen (optional von einer Person oder per Nummer) |
+| `/zitat-loeschen` | Zitat löschen (zitierte Person, wer es gespeichert hat, oder Mods mit "Nachrichten verwalten") |
+| `/stats` | Bestenlisten des Servers anzeigen (Top 5 je Statistik) |
+
+**Für Admins**
+
+| Bereich | Befehl | Beschreibung |
 |---|---|---|
-| `/setup-welcome` | Admin | Willkommens-Nachricht konfigurieren |
-| `/test-welcome` | Admin | Vorschau der Willkommens-Nachricht |
-| `/setup-autorole` | Admin | Automatische Rolle für neue Mitglieder festlegen |
-| `/setup-rules-button` | Admin | Regeln + Akzeptieren-Button posten |
-| `/setup-skin-panel` | Admin | Skin-Datenbank-Panel posten |
-| `/skin-add` | Jeder | Skin-Code manuell hinzufügen |
-| `/skin-remove` | Admin | Skin-Code entfernen |
-| `/skins` | Jeder | Skin-Liste anzeigen |
-| `/isle-server-add` | Admin | Isle-Server zur Überwachung hinzufügen |
-| `/isle-server-remove` | Admin | Isle-Server entfernen |
-| `/isle-status` | Jeder | Aktuellen Server-Status abrufen |
-| `/setup-isle-panel` | Admin | Automatisches Live-Status-Panel posten |
-| Rechtsklick → Apps → `Zitat speichern` | Jeder | Nachricht als Zitat speichern |
-| `/zitat` | Jeder | Zufälliges Zitat anzeigen (optional von einer Person oder per Nummer) |
-| `/zitat-loeschen` | Zitierte Person, Speichernder, Mods | Zitat löschen |
-| `/setup-zitate` | Admin | Zitate-Wand mit Panel erstellen (legt den Kanal an oder nutzt einen vorhandenen) |
-| `/remove-zitate` | Admin | Zitate-Wand abschalten (Zitate bleiben gespeichert) |
-| `/setup-stats` | Admin | Stats-Kategorie mit Live-Kanälen erstellen (Voice-Zeit, Nachrichten, Bilder, …) |
-| `/remove-stats` | Admin | Stats-Kategorie löschen (gezählte Daten bleiben erhalten) |
-| `/stats` | Jeder | Bestenlisten des Servers anzeigen (Top 5 je Statistik) |
+| 👋 Willkommen | `/setup-welcome` | Willkommens-Kanal inkl. GIF und Regeln einrichten |
+| | `/setup-welcome-kanaele` | "Wichtige Kanäle"-Liste in der Willkommensnachricht festlegen |
+| | `/test-welcome` | Vorschau der Willkommensnachricht |
+| | `/remove-welcome` | Willkommens-Konfiguration löschen |
+| | `/setup-autorole` | Automatische Rolle für neue Mitglieder festlegen |
+| 📜 Regeln | `/setup-rules-button` | Regeln mit Akzeptieren-Button posten |
+| 🦖 Skins | `/setup-skin-panel` | Skin-Panel mit Buttons posten |
+| | `/skin-remove` | Skin-Code entfernen |
+| 🌍 Isle-Status | `/isle-server-add` | Isle-Server zur Überwachung hinzufügen |
+| | `/isle-server-remove` | Isle-Server entfernen |
+| | `/setup-isle-panel` | Automatisches Live-Status-Panel posten |
+| 🔊 Temp-Voice | `/setup-tempvoice` | "Kanal erstellen"-Sprachkanal einrichten |
+| | `/remove-tempvoice` | Temporäre Sprachkanäle abschalten |
+| 📝 Bewerbungen | `/setup-bewerbung` | Bewerbungssystem einrichten und Panel posten |
+| | `/setup-bewerbung-fragen` | Bis zu 5 eigene Fragen für das Formular festlegen |
+| | `/remove-bewerbung` | Bewerbungssystem abschalten (neue Mitglieder bekommen wieder direkt die AutoRole) |
+| 💬 Zitate | `/setup-zitate` | Zitate-Wand mit Panel erstellen oder das Panel wieder nach unten holen |
+| | `/remove-zitate` | Zitate-Wand abschalten (Zitate bleiben gespeichert) |
+| 📊 Stats | `/setup-stats` | Stats-Kategorie mit Live-Kanälen erstellen oder fehlende Kanäle neu anlegen |
+| | `/remove-stats` | Stats-Kategorie löschen (gezählte Daten bleiben erhalten) |
+| 📖 Bot-Guide | `/setup-bot-guide` | Bot-Guide-Kanal erstellen oder aktualisieren |
 
 ---
 
