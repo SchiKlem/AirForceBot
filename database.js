@@ -101,6 +101,29 @@ db.exec(`
         vote INTEGER,
         PRIMARY KEY (application_id, user_id)
     );
+
+    -- Tabelle für gespeicherte Zitate (Namen werden mitgespeichert, falls jemand den Server verlässt)
+    CREATE TABLE IF NOT EXISTS quotes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT,
+        channel_id TEXT,
+        message_id TEXT,
+        author_id TEXT,
+        author_name TEXT,
+        content TEXT,
+        has_image INTEGER DEFAULT 0,
+        created_at INTEGER,
+        saved_by_id TEXT,
+        saved_by_name TEXT,
+        saved_at INTEGER,
+        UNIQUE (guild_id, message_id)
+    );
+
+    -- Tabelle für die Zitate-Wand (Kanal, in dem jedes neue Zitat gepostet wird)
+    CREATE TABLE IF NOT EXISTS quote_config (
+        guild_id TEXT PRIMARY KEY,
+        channel_id TEXT
+    );
 `);
 
 try {

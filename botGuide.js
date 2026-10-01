@@ -97,6 +97,28 @@ function buildGuideEmbeds(guild, botName) {
             },
         ));
 
+    toc.push('💬 Zitate');
+    sections.push(new EmbedBuilder()
+        .setColor(COLOR)
+        .setTitle('💬 Zitate')
+        .setDescription('Jemand hat etwas gesagt, das man nicht vergessen darf? Speicher es als Zitat.')
+        .addFields(
+            {
+                name: '📌 Zitat speichern',
+                value: 'Rechtsklick auf die Nachricht (am Handy: lange drücken) → **Apps** → **Zitat speichern**.',
+            },
+            {
+                name: '🎲 Zitate ansehen',
+                value:
+                    '`/zitat` zeigt ein zufälliges Zitat, mit **Noch eins** kommt das nächste. ' +
+                    'Mit der Option `person` bekommst du nur Zitate von einer bestimmten Person.',
+            },
+            {
+                name: '🗑️ Zitat löschen',
+                value: 'Mit `/zitat-loeschen` und der Nummer aus dem Zitat. Das darf die zitierte Person, wer es gespeichert hat, und das Team.',
+            },
+        ));
+
     if (isleServerCount > 0) {
         toc.push('🟢 Isle-Serverstatus');
         const fields = [];
@@ -121,6 +143,8 @@ function buildGuideEmbeds(guild, botName) {
     const commands = [
         '`/skins` Alle Skin-Codes durchsuchen',
         '`/skin-add` Einen neuen Skin-Code teilen',
+        '`/zitat` Ein zufälliges Zitat anzeigen',
+        '`/zitat-loeschen` Ein Zitat löschen',
     ];
     if (isleServerCount > 0) commands.push('`/isle-status` Aktuellen Serverstatus abrufen');
     commands.push('`/status` Prüfen, ob der Bot einsatzbereit ist');

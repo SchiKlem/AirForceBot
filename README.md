@@ -138,6 +138,10 @@ pm2 restart airforcebot
 | `/isle-server-remove` | Admin | Isle-Server entfernen |
 | `/isle-status` | Jeder | Aktuellen Server-Status abrufen |
 | `/setup-isle-panel` | Admin | Automatisches Live-Status-Panel posten |
+| Rechtsklick → Apps → `Zitat speichern` | Jeder | Nachricht als Zitat speichern |
+| `/zitat` | Jeder | Zufälliges Zitat anzeigen (optional von einer Person oder per Nummer) |
+| `/zitat-loeschen` | Zitierte Person, Speichernder, Mods | Zitat löschen |
+| `/setup-zitate` | Admin | Zitate-Wand-Kanal festlegen oder abschalten |
 
 ---
 

@@ -11,6 +11,7 @@ const { buildSkinsPage } = require("../skinsView.js");
 const { channelNamesToMentions } = require("../welcomeEmbed.js");
 const { handleTempVoiceInteraction } = require("../tempVoice.js");
 const { handleApplicationInteraction } = require("../applications.js");
+const { handleQuoteInteraction } = require("../quotes.js");
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -26,8 +27,8 @@ module.exports = {
       return;
     }
 
-    // Slash-Befehle
-    if (interaction.isChatInputCommand()) {
+    // Slash-Befehle und Rechtsklick-Befehle (z. B. "Zitat speichern")
+    if (interaction.isChatInputCommand() || interaction.isContextMenuCommand()) {
       const command = interaction.client.commands.get(interaction.commandName);
 
       if (!command) {
@@ -70,6 +71,22 @@ module.exports = {
       } catch (error) {
         console.error(`Fehler im Bewerbungssystem: ${error}`);
         const content = "❌ Das hat nicht geklappt. Hat der Bot die nötigen Rechte?";
+        if (interaction.deferred || interaction.replied) {
+          await interaction.followUp({ content, ephemeral: true });
+        } else {
+          await interaction.reply({ content, ephemeral: true });
+        }
+      }
+      return;
+    }
+
+    // Zitate ("Noch eins"-Button)
+    if (interaction.customId?.startsWith("quote_")) {
+      try {
+        await handleQuoteInteraction(interaction);
+      } catch (error) {
+        console.error(`Fehler bei den Zitaten: ${error}`);
+        const content = "❌ Das hat nicht geklappt.";
         if (interaction.deferred || interaction.replied) {
           await interaction.followUp({ content, ephemeral: true });
         } else {
