@@ -136,6 +136,46 @@ db.exec(`
         PRIMARY KEY (guild_id, user_id, month)
     );
 
+    -- Tabelle für Spiele-Rollen (created_*: 1, wenn der Bot Rolle/Kategorie selbst erstellt hat)
+    CREATE TABLE IF NOT EXISTS games (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT,
+        name TEXT,
+        emoji TEXT,
+        role_id TEXT,
+        category_id TEXT,
+        created_role INTEGER DEFAULT 0,
+        created_category INTEGER DEFAULT 0
+    );
+
+    -- Tabelle für das Spiele-Panel (welche Nachricht aktualisiert werden muss)
+    CREATE TABLE IF NOT EXISTS game_panel (
+        guild_id TEXT PRIMARY KEY,
+        channel_id TEXT,
+        message_id TEXT
+    );
+
+    -- Tabelle für Partner-Discords (message_id: Infokarte im Partner-Kanal)
+    CREATE TABLE IF NOT EXISTS partners (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT,
+        partner_guild_id TEXT,
+        name TEXT,
+        description TEXT,
+        invite_url TEXT,
+        owner_id TEXT,
+        icon_url TEXT,
+        message_id TEXT,
+        created_at INTEGER
+    );
+
+    -- Tabelle für Partner-Kanal und Partner-Rolle pro Server
+    CREATE TABLE IF NOT EXISTS partner_config (
+        guild_id TEXT PRIMARY KEY,
+        channel_id TEXT,
+        role_id TEXT
+    );
+
     -- Tabelle für die Stats-Kategorie (channels: JSON mit Statistik -> Kanal-ID)
     CREATE TABLE IF NOT EXISTS stats_config (
         guild_id TEXT PRIMARY KEY,

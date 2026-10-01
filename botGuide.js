@@ -12,6 +12,9 @@ function buildGuideEmbeds(guild, botName) {
     const verify = db.prepare('SELECT * FROM verify_config WHERE guild_id = ?').get(guild.id);
     const serverConfig = db.prepare('SELECT * FROM server_config WHERE guild_id = ?').get(guild.id);
     const quoteConfig = db.prepare('SELECT * FROM quote_config WHERE guild_id = ?').get(guild.id);
+    const gamePanel = db.prepare('SELECT * FROM game_panel WHERE guild_id = ?').get(guild.id);
+    const gameCount = db.prepare('SELECT COUNT(*) AS n FROM games WHERE guild_id = ?').get(guild.id).n;
+    const partnerConfig = db.prepare('SELECT * FROM partner_config WHERE guild_id = ?').get(guild.id);
 
     const sections = [];
     const toc = [];
@@ -97,6 +100,29 @@ function buildGuideEmbeds(guild, botName) {
                     '• Fehlerhafte Einträge meldest du einfach dem Team.',
             },
         ));
+
+    if (gamePanel && gameCount > 0) {
+        toc.push('🎮 Spiele-Rollen');
+        sections.push(new EmbedBuilder()
+            .setColor(COLOR)
+            .setTitle('🎮 Spiele-Rollen')
+            .setDescription(
+                'Für viele Spiele gibt es eigene Bereiche, die du erst siehst, wenn du die passende Rolle hast.\n\n' +
+                `Klicke in <#${gamePanel.channel_id}> auf ein Spiel, um die Rolle zu bekommen. ` +
+                'Ein zweiter Klick nimmt sie wieder weg und blendet den Bereich aus.'
+            ));
+    }
+
+    if (partnerConfig) {
+        toc.push('🤝 Partner');
+        sections.push(new EmbedBuilder()
+            .setColor(COLOR)
+            .setTitle('🤝 Partner')
+            .setDescription(
+                `In <#${partnerConfig.channel_id}> findest du unsere Partner-Server mit kurzer Vorstellung und Beitreten-Button. ` +
+                `Owner eines Partner-Discords erkennst du an der Rolle <@&${partnerConfig.role_id}>.`
+            ));
+    }
 
     toc.push('💬 Zitate');
     sections.push(new EmbedBuilder()

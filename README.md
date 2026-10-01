@@ -38,6 +38,17 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 - Clan-Mitglieder ab einem festgelegten Rang stimmen **anonym** mit 👍 / 👎 ab, Admins sehen, wer wie gestimmt hat
 - Admins entscheiden final: Annahme vergibt AutoRole und Willkommensnachricht, Ablehnung schickt die Begründung per DM, optional mit Kick
 
+### 🎮 Spiele-Rollen
+- `/game-add` legt für ein Spiel eine Rolle und eine Kategorie mit Chat und Voice an, die **nur mit dieser Rolle sichtbar** ist. Vorhandene Rollen oder Kategorien lassen sich stattdessen auch verknüpfen
+- `/setup-game-panel` postet ein Panel mit einem Button pro Spiel: Klick gibt die Rolle, nochmal klicken nimmt sie wieder weg
+- Das Panel aktualisiert sich automatisch, wenn Spiele hinzukommen oder entfernt werden (max. 25)
+
+### 🤝 Partner
+- `/setup-partner` erstellt den Kanal `🤝・partner` und die Rolle **🤝 Partner** für die Owner der Partner-Discords
+- `/partner-add` öffnet ein Formular (Einladungslink, Owner, Beschreibung). Name, Logo, Banner und Mitgliederzahl holt der Bot automatisch aus der Einladung
+- Jeder Partner bekommt eine Infokarte mit **Server beitreten**-Button. Der Owner erhält die Partner-Rolle, auch bei späterem Beitritt
+- Nur dauerhafte Einladungslinks werden akzeptiert, `/setup-partner` aktualisiert alle Karten (z. B. Mitgliederzahl)
+
 ### 💬 Zitate
 - Nachrichten per **Rechtsklick → Apps → Zitat speichern** festhalten, inklusive Bildern
 - `/setup-zitate` erstellt eine **Zitate-Wand**: Kanal mit Panel, über das man per Formular Zitate hinzufügt (Person, Zitat, optionaler Kontext). Ideal für Sprüche aus dem Voice
@@ -73,21 +84,25 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 ```
 AirForceBot/
 ├── commands/
+│   ├── games/                 # Spiele-Rollen & Spiele-Panel
 │   ├── general/               # Für alle: Status, Stats-Bestenlisten
 │   ├── setup/                 # Admin-Einrichtung: Willkommen, Regeln, AutoRole, Temp-Voice,
 │   │                          #   Bewerbungen, Bot-Guide, Stats (jeweils setup-/remove-)
 │   ├── skins/                 # Skin-Datenbank & Panel
 │   ├── isle/                  # Isle-Server-Verwaltung & Status
+│   ├── partner/               # Partner-Discords mit Infokarten
 │   └── zitate/                # Zitate speichern, anzeigen, löschen & Zitate-Wand
 ├── events/
-│   ├── guildMemberAdd.js      # Willkommen + AutoRole
+│   ├── guildMemberAdd.js      # Willkommen + AutoRole + Partner-Rolle
 │   ├── interactionCreate.js   # Slash-Commands, Rechtsklick-Befehle, Buttons, Formulare, Menüs
 │   ├── messageCreate.js       # Zählt Nachrichten & Bilder für die Stats
 │   ├── ready.js               # Login + Timer (Isle-Panel, Voice-Zeit, Stats-Kanäle)
 │   └── voiceStateUpdate.js    # Temporäre Sprachkanäle erstellen & aufräumen
 ├── applications.js            # Bewerbungssystem mit Community-Abstimmung
 ├── botGuide.js                # Baut den Bot-Guide je nach eingerichteten Funktionen
+├── games.js                   # Spiele-Rollen: Panel, Kategorien & Rechte
 ├── isleStatus.js              # Server-Query-Logik & Embed-Bau
+├── partners.js                # Partner: Infokarten, Formular & Partner-Rolle
 ├── quotes.js                  # Zitate: Anzeige, Formular, Zitate-Wand-Panel
 ├── skinsView.js               # Skin-Listen-Ansicht mit Pagination
 ├── stats.js                   # Aktivität zählen, Bestenlisten & Stats-Kanäle
@@ -194,6 +209,12 @@ pm2 restart airforcebot
 | 📝 Bewerbungen | `/setup-bewerbung` | Bewerbungssystem einrichten und Panel posten |
 | | `/setup-bewerbung-fragen` | Bis zu 5 eigene Fragen für das Formular festlegen |
 | | `/remove-bewerbung` | Bewerbungssystem abschalten (neue Mitglieder bekommen wieder direkt die AutoRole) |
+| 🎮 Spiele | `/game-add` | Spiel mit Rolle und eigener, nur damit sichtbarer Kategorie hinzufügen |
+| | `/game-remove` | Spiel entfernen, optional samt der vom Bot erstellten Rolle und Kategorie |
+| | `/setup-game-panel` | Spiele-Panel mit Rollen-Buttons posten |
+| 🤝 Partner | `/setup-partner` | Partner-Kanal und -Rolle einrichten oder alle Infokarten aktualisieren |
+| | `/partner-add` | Partner-Discord per Formular hinzufügen |
+| | `/partner-remove` | Partner samt Infokarte entfernen |
 | 💬 Zitate | `/setup-zitate` | Zitate-Wand mit Panel erstellen oder das Panel wieder nach unten holen |
 | | `/remove-zitate` | Zitate-Wand abschalten (Zitate bleiben gespeichert) |
 | 📊 Stats | `/setup-stats` | Stats-Kategorie mit Live-Kanälen erstellen oder fehlende Kanäle neu anlegen |

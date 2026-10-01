@@ -12,6 +12,8 @@ const { channelNamesToMentions } = require("../welcomeEmbed.js");
 const { handleTempVoiceInteraction } = require("../tempVoice.js");
 const { handleApplicationInteraction } = require("../applications.js");
 const { handleQuoteInteraction } = require("../quotes.js");
+const { handleGameInteraction } = require("../games.js");
+const { handlePartnerInteraction } = require("../partners.js");
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -23,6 +25,17 @@ module.exports = {
           content: "❌ Dieser Bot funktioniert nur auf Servern, nicht in DMs.",
           ephemeral: true,
         });
+      }
+      return;
+    }
+
+    // Vorschläge beim Tippen (z. B. Spiel-Auswahl bei /game-remove)
+    if (interaction.isAutocomplete()) {
+      const command = interaction.client.commands.get(interaction.commandName);
+      try {
+        await command?.autocomplete?.(interaction);
+      } catch (error) {
+        console.error(`Fehler bei der Autovervollständigung von ${interaction.commandName}: ${error}`);
       }
       return;
     }
@@ -89,6 +102,36 @@ module.exports = {
         const content = "❌ Das hat nicht geklappt.";
         if (interaction.deferred || interaction.replied) {
           await interaction.followUp({ content, ephemeral: true });
+        } else {
+          await interaction.reply({ content, ephemeral: true });
+        }
+      }
+      return;
+    }
+
+    // Spiele-Panel (Rolle an/aus)
+    if (interaction.customId?.startsWith("game_")) {
+      try {
+        await handleGameInteraction(interaction);
+      } catch (error) {
+        console.error(`Fehler im Spiele-Panel: ${error}`);
+        await interaction.reply({
+          content: "❌ Ich konnte die Rolle nicht ändern. Sag einem Admin Bescheid (die Rolle muss unter der Bot-Rolle stehen).",
+          ephemeral: true,
+        });
+      }
+      return;
+    }
+
+    // Partner-Formular
+    if (interaction.customId?.startsWith("partner_")) {
+      try {
+        await handlePartnerInteraction(interaction);
+      } catch (error) {
+        console.error(`Fehler beim Partner-System: ${error}`);
+        const content = "❌ Das hat nicht geklappt. Hat der Bot die nötigen Rechte?";
+        if (interaction.deferred || interaction.replied) {
+          await interaction.editReply({ content });
         } else {
           await interaction.reply({ content, ephemeral: true });
         }
