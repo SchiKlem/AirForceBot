@@ -141,7 +141,8 @@ pm2 restart airforcebot
 | Rechtsklick → Apps → `Zitat speichern` | Jeder | Nachricht als Zitat speichern |
 | `/zitat` | Jeder | Zufälliges Zitat anzeigen (optional von einer Person oder per Nummer) |
 | `/zitat-loeschen` | Zitierte Person, Speichernder, Mods | Zitat löschen |
-| `/setup-zitate` | Admin | Zitate-Wand-Kanal festlegen oder abschalten |
+| `/setup-zitate` | Admin | Zitate-Wand mit Panel erstellen (legt den Kanal an oder nutzt einen vorhandenen) |
+| `/remove-zitate` | Admin | Zitate-Wand abschalten (Zitate bleiben gespeichert) |
 
 ---
 

@@ -144,6 +144,18 @@ try {
     // Spalte existiert schon, kann ignoriert werden
 }
 
+try {
+    db.exec('ALTER TABLE quotes ADD COLUMN context TEXT');
+} catch (error) {
+    // Spalte existiert schon, kann ignoriert werden
+}
+
+try {
+    db.exec('ALTER TABLE quote_config ADD COLUMN panel_message_id TEXT');
+} catch (error) {
+    // Spalte existiert schon, kann ignoriert werden
+}
+
 // Daten aus der Zeit vor dem Multi-Server-Umbau gehören alle zum AirForce-Server
 const LEGACY_GUILD_ID = '1551961285376221215';
 

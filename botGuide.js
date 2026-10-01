@@ -11,6 +11,7 @@ function buildGuideEmbeds(guild, botName) {
     const isleServerCount = db.prepare('SELECT COUNT(*) AS n FROM isle_servers WHERE guild_id = ?').get(guild.id).n;
     const verify = db.prepare('SELECT * FROM verify_config WHERE guild_id = ?').get(guild.id);
     const serverConfig = db.prepare('SELECT * FROM server_config WHERE guild_id = ?').get(guild.id);
+    const quoteConfig = db.prepare('SELECT * FROM quote_config WHERE guild_id = ?').get(guild.id);
 
     const sections = [];
     const toc = [];
@@ -105,7 +106,11 @@ function buildGuideEmbeds(guild, botName) {
         .addFields(
             {
                 name: '📌 Zitat speichern',
-                value: 'Rechtsklick auf die Nachricht (am Handy: lange drücken) → **Apps** → **Zitat speichern**.',
+                value:
+                    (quoteConfig
+                        ? `In <#${quoteConfig.channel_id}> auf **Zitat hinzufügen** klicken, Person auswählen, Zitat eintragen, fertig.\n`
+                        : '') +
+                    'Chat-Nachrichten gehen auch per Rechtsklick (am Handy: lange drücken) → **Apps** → **Zitat speichern**.',
             },
             {
                 name: '🎲 Zitate ansehen',
