@@ -61,6 +61,11 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 - `/stats` zeigt die **Top 5** jeder Statistik
 - Gezählt wird pro Monat, Bots und der AFK-Kanal zählen nicht mit
 
+### 📢 Ankündigungen
+- `/ankuendigung` öffnet ein Formular (Titel, Text, optionale Fußzeile) und zeigt erst eine **private Vorschau** mit Senden / Bearbeiten / Abbrechen
+- Gepostet wird als Embed im Ankündigungen-Kanal (wird am Namen erkannt, sonst Option `kanal`), optional mit Farbe und großem Bild
+- Der Ping (@everyone, @here oder eine Rolle) ist **unsichtbar**: Alle werden benachrichtigt, im Kanal sieht man nur das Embed
+
 ### 📖 Bot-Guide
 - `/setup-bot-guide` erstellt einen schreibgeschützten Kanal, der alle Funktionen des Bots erklärt
 - Zeigt nur, was auf dem Server tatsächlich eingerichtet ist. Erneut ausführen aktualisiert den Guide
@@ -84,6 +89,7 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 ```
 AirForceBot/
 ├── commands/
+│   ├── ankuendigung/          # Ankündigungen mit Vorschau
 │   ├── games/                 # Spiele-Rollen & Spiele-Panel
 │   ├── general/               # Für alle: Status, Stats-Bestenlisten
 │   ├── setup/                 # Admin-Einrichtung: Willkommen, Regeln, AutoRole, Temp-Voice,
@@ -98,6 +104,7 @@ AirForceBot/
 │   ├── messageCreate.js       # Zählt Nachrichten & Bilder für die Stats
 │   ├── ready.js               # Login + Timer (Isle-Panel, Voice-Zeit, Stats-Kanäle)
 │   └── voiceStateUpdate.js    # Temporäre Sprachkanäle erstellen & aufräumen
+├── announcements.js           # Ankündigungen: Formular, Vorschau, unsichtbarer Ping
 ├── applications.js            # Bewerbungssystem mit Community-Abstimmung
 ├── botGuide.js                # Baut den Bot-Guide je nach eingerichteten Funktionen
 ├── games.js                   # Spiele-Rollen: Panel, Kategorien & Rechte
@@ -219,6 +226,7 @@ pm2 restart airforcebot
 | | `/remove-zitate` | Zitate-Wand abschalten (Zitate bleiben gespeichert) |
 | 📊 Stats | `/setup-stats` | Stats-Kategorie mit Live-Kanälen erstellen oder fehlende Kanäle neu anlegen |
 | | `/remove-stats` | Stats-Kategorie löschen (gezählte Daten bleiben erhalten) |
+| 📢 Ankündigungen | `/ankuendigung` | Ankündigung per Formular mit Vorschau und unsichtbarem Ping posten |
 | 📖 Bot-Guide | `/setup-bot-guide` | Bot-Guide-Kanal erstellen oder aktualisieren |
 
 ---

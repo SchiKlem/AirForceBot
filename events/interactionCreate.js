@@ -14,6 +14,7 @@ const { handleApplicationInteraction } = require("../applications.js");
 const { handleQuoteInteraction } = require("../quotes.js");
 const { handleGameInteraction } = require("../games.js");
 const { handlePartnerInteraction } = require("../partners.js");
+const { handleAnnouncementInteraction } = require("../announcements.js");
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -132,6 +133,22 @@ module.exports = {
         const content = "❌ Das hat nicht geklappt. Hat der Bot die nötigen Rechte?";
         if (interaction.deferred || interaction.replied) {
           await interaction.editReply({ content });
+        } else {
+          await interaction.reply({ content, ephemeral: true });
+        }
+      }
+      return;
+    }
+
+    // Ankündigungen (Formular, Vorschau, Senden)
+    if (interaction.customId?.startsWith("announce_")) {
+      try {
+        await handleAnnouncementInteraction(interaction);
+      } catch (error) {
+        console.error(`Fehler bei der Ankündigung: ${error}`);
+        const content = "❌ Das hat nicht geklappt. Hat der Bot die nötigen Rechte?";
+        if (interaction.deferred || interaction.replied) {
+          await interaction.followUp({ content, ephemeral: true });
         } else {
           await interaction.reply({ content, ephemeral: true });
         }
