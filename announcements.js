@@ -19,9 +19,6 @@ const COLORS = {
     lila: '#9B59B6',
 };
 
-// Viele leere Spoiler hintereinander: Discord blendet alles danach aus, der Ping funktioniert aber trotzdem
-const HIDDEN_PREFIX = '||​||'.repeat(200);
-
 // Entwürfe leben nur im Speicher, bis gesendet oder abgebrochen wird (bei Neustart sind sie weg)
 const drafts = new Map();
 const DRAFT_TTL = 60 * 60 * 1000;
@@ -47,10 +44,10 @@ function pingLabel(draft) {
 
 function buildPing(draft) {
     if (draft.roleId) {
-        return { content: `${HIDDEN_PREFIX} <@&${draft.roleId}>`, allowedMentions: { roles: [draft.roleId] } };
+        return { content: `<@&${draft.roleId}>`, allowedMentions: { roles: [draft.roleId] } };
     }
     if (draft.ping === 'none') return { allowedMentions: { parse: [] } };
-    return { content: `${HIDDEN_PREFIX} @${draft.ping}`, allowedMentions: { parse: ['everyone'] } };
+    return { content: `@${draft.ping}`, allowedMentions: { parse: ['everyone'] } };
 }
 
 function buildEmbed(guild, member, draft, imageUrl) {
@@ -168,6 +165,9 @@ async function sendAnnouncement(interaction, draft) {
         embeds: [buildEmbed(interaction.guild, interaction.member, draft, imageUrl)],
         files,
     });
+
+    // Der Ping ist beim Senden schon rausgegangen, danach wird der Ping-Text entfernt und nur das Embed bleibt sichtbar
+    if (message.content) await message.edit({ content: '' }).catch(() => null);
     return { message };
 }
 
