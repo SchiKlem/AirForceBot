@@ -66,6 +66,12 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 - Gepostet wird als Embed im Ankündigungen-Kanal (wird am Namen erkannt, sonst Option `kanal`), optional mit Farbe und großem Bild
 - Der Ping (@everyone, @here oder eine Rolle) ist **unsichtbar**: Alle werden benachrichtigt, im Kanal sieht man nur das Embed
 
+### 🌐 Web-Feed
+- `/setup-web-feed` legt einen Kanal fest, dessen Beiträge für die Webseite in der Datenbank gespeichert werden (Tabelle `web_announcements`), z. B. ein Kanal, dem die Ankündigungen eines anderen Servers folgen
+- Neue, bearbeitete und gelöschte Beiträge werden sofort übernommen, beim Start gleicht der Bot die letzten 50 Beiträge ab
+- Bilder landen in `web_media/`, weil Discord-Links nach ca. 24 Stunden ablaufen
+- Die Datenbank läuft im WAL-Modus, damit die Webseite gleichzeitig lesen kann
+
 ### 📖 Bot-Guide
 - `/setup-bot-guide` erstellt einen schreibgeschützten Kanal, der alle Funktionen des Bots erklärt
 - Zeigt nur, was auf dem Server tatsächlich eingerichtet ist. Erneut ausführen aktualisiert den Guide
@@ -93,7 +99,7 @@ AirForceBot/
 │   ├── games/                 # Spiele-Rollen & Spiele-Panel
 │   ├── general/               # Für alle: Status, Stats-Bestenlisten
 │   ├── setup/                 # Admin-Einrichtung: Willkommen, Regeln, AutoRole, Temp-Voice,
-│   │                          #   Bewerbungen, Bot-Guide, Stats (jeweils setup-/remove-)
+│   │                          #   Bewerbungen, Bot-Guide, Stats, Web-Feed (jeweils setup-/remove-)
 │   ├── skins/                 # Skin-Datenbank & Panel
 │   ├── isle/                  # Isle-Server-Verwaltung & Status
 │   ├── partner/               # Partner-Discords mit Infokarten
@@ -101,8 +107,10 @@ AirForceBot/
 ├── events/
 │   ├── guildMemberAdd.js      # Willkommen + AutoRole + Partner-Rolle
 │   ├── interactionCreate.js   # Slash-Commands, Rechtsklick-Befehle, Buttons, Formulare, Menüs
-│   ├── messageCreate.js       # Zählt Nachrichten & Bilder für die Stats
-│   ├── ready.js               # Login + Timer (Isle-Panel, Voice-Zeit, Stats-Kanäle)
+│   ├── messageCreate.js       # Zählt Nachrichten & Bilder für die Stats, speichert Web-Feed-Beiträge
+│   ├── messageUpdate.js       # Bearbeitete Web-Feed-Beiträge aktualisieren
+│   ├── messageDelete.js       # Gelöschte Web-Feed-Beiträge entfernen
+│   ├── ready.js               # Login + Timer (Isle-Panel, Voice-Zeit, Stats-Kanäle) + Web-Feed-Abgleich
 │   └── voiceStateUpdate.js    # Temporäre Sprachkanäle erstellen & aufräumen
 ├── announcements.js           # Ankündigungen: Formular, Vorschau, unsichtbarer Ping
 ├── applications.js            # Bewerbungssystem mit Community-Abstimmung
@@ -114,6 +122,7 @@ AirForceBot/
 ├── skinsView.js               # Skin-Listen-Ansicht mit Pagination
 ├── stats.js                   # Aktivität zählen, Bestenlisten & Stats-Kanäle
 ├── tempVoice.js               # Temporäre Sprachkanäle mit Steuerpanel
+├── webFeed.js                 # Web-Feed: Beiträge & Bilder für die Webseite speichern
 ├── welcomeEmbed.js            # Willkommensnachricht bauen
 ├── database.js                # SQLite-Setup & Tabellen
 ├── deploy-commands.js         # Registriert Slash-Commands bei Discord
@@ -227,13 +236,15 @@ pm2 restart airforcebot
 | 📊 Stats | `/setup-stats` | Stats-Kategorie mit Live-Kanälen erstellen oder fehlende Kanäle neu anlegen |
 | | `/remove-stats` | Stats-Kategorie löschen (gezählte Daten bleiben erhalten) |
 | 📢 Ankündigungen | `/ankuendigung` | Ankündigung per Formular mit Vorschau und unsichtbarem Ping posten |
+| 🌐 Web-Feed | `/setup-web-feed` | Kanal festlegen, dessen Beiträge auf der Webseite erscheinen |
+| | `/remove-web-feed` | Web-Feed abschalten und gespeicherte Beiträge entfernen |
 | 📖 Bot-Guide | `/setup-bot-guide` | Bot-Guide-Kanal erstellen oder aktualisieren |
 
 ---
 
 ## 🔒 Sicherheit
 
-- `.env` und `bot_daten.db` sind über `.gitignore` vom Repository ausgeschlossen
+- `.env`, `bot_daten.db` (inkl. WAL-Dateien) und `web_media/` sind über `.gitignore` vom Repository ausgeschlossen
 - Der Server nutzt einen dedizierten **Deploy-Key** mit Lesezugriff, um dieses private Repository zu klonen
 - Admin-Befehle sind über `PermissionFlagsBits.Administrator` abgesichert
 

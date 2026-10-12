@@ -5,6 +5,9 @@ const path = require('node:path');
 const dbPath = path.join(__dirname, 'bot_daten.db');
 const db = new Database(dbPath);
 
+// WAL-Modus: Die Webseite kann gleichzeitig lesen, während der Bot schreibt
+db.pragma('journal_mode = WAL');
+
 // Tabellen vorbereiten
 db.exec(`
     -- Tabelle für Server-Einstellungen (Willkommen, Regeln, GIF, AutoRole)
@@ -181,6 +184,28 @@ db.exec(`
         guild_id TEXT PRIMARY KEY,
         category_id TEXT,
         channels TEXT
+    );
+
+    -- Tabelle für den Kanal, dessen Beiträge auf der Webseite erscheinen
+    CREATE TABLE IF NOT EXISTS web_feed_config (
+        guild_id TEXT PRIMARY KEY,
+        channel_id TEXT
+    );
+
+    -- Tabelle für die gespeicherten Beiträge (embeds/attachments: JSON, Bilder liegen in web_media/)
+    CREATE TABLE IF NOT EXISTS web_announcements (
+        message_id TEXT PRIMARY KEY,
+        guild_id TEXT,
+        channel_id TEXT,
+        url TEXT,
+        author_name TEXT,
+        author_avatar TEXT,
+        content TEXT,
+        clean_content TEXT,
+        embeds TEXT,
+        attachments TEXT,
+        created_at INTEGER,
+        edited_at INTEGER
     );
 `);
 
