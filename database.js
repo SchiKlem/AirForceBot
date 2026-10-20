@@ -182,6 +182,28 @@ db.exec(`
         category_id TEXT,
         channels TEXT
     );
+
+    -- Tabelle für den News-Kanal, den die Webseite anzeigt (/setup-web-feed)
+    CREATE TABLE IF NOT EXISTS web_feed_config (
+        guild_id TEXT PRIMARY KEY,
+        channel_id TEXT
+    );
+
+    -- Tabelle für die gespiegelten Beiträge (embeds/attachments: JSON, Bilder liegen in web_media/)
+    CREATE TABLE IF NOT EXISTS web_announcements (
+        message_id TEXT PRIMARY KEY,
+        guild_id TEXT,
+        channel_id TEXT,
+        url TEXT,
+        author_name TEXT,
+        author_avatar TEXT,
+        content TEXT,
+        clean_content TEXT,
+        embeds TEXT,
+        attachments TEXT,
+        created_at INTEGER,
+        edited_at INTEGER
+    );
 `);
 
 try {

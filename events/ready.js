@@ -2,6 +2,7 @@ const { Events } = require('discord.js');
 const { updateAllPanels } = require('../isleStatus.js');
 const { cleanupTempChannels } = require('../tempVoice.js');
 const { tickVoice, updateStatsChannels, VOICE_TICK_SECONDS } = require('../stats.js');
+const { syncAllFeeds } = require('../webFeed.js');
 
 module.exports = {
     name: Events.ClientReady,
@@ -27,5 +28,8 @@ module.exports = {
         }, VOICE_TICK_SECONDS * 1000);
         updateStatsChannels(client);
         setInterval(() => updateStatsChannels(client), 10 * 60 * 1000);
+
+        // News-Kanäle abgleichen, falls dort etwas passiert ist, während der Bot offline war
+        syncAllFeeds(client);
     },
 };

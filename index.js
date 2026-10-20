@@ -2,7 +2,7 @@ require('dotenv').config();
 require('./database.js');
 const fs = require('node:fs');
 const path = require('node:path');
-const { Client, Collection, GatewayIntentBits } = require('discord.js');
+const { Client, Collection, GatewayIntentBits, Partials } = require('discord.js');
 
 const client = new Client({
     intents: [
@@ -11,7 +11,9 @@ const client = new Client({
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.GuildMembers,
         GatewayIntentBits.GuildVoiceStates
-    ]
+    ],
+    // Damit Bearbeiten/Löschen auch bei Nachrichten von vor dem letzten Neustart ankommt (Web-Feed)
+    partials: [Partials.Message]
 });
 
 // Hier speichern wir später alle unsere Slash-Befehle

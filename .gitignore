@@ -1,3 +1,4 @@
 node_modules/
 .env
 bot_daten.db
+web_media/

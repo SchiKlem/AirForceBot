@@ -66,6 +66,11 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 - Gepostet wird als Embed im Ankündigungen-Kanal (wird am Namen erkannt, sonst Option `kanal`), optional mit Farbe und großem Bild
 - Der Ping (@everyone, @here oder eine Rolle) ist **unsichtbar**: Alle werden benachrichtigt, im Kanal sieht man nur das Embed
 
+### 🌐 Web-Feed
+- `/setup-web-feed` zeigt die Beiträge eines Kanals (Standard: der Ankündigungskanal) als **News auf der Webseite** an
+- Der Bot speichert Texte, Embeds und Bilder in der Datenbank bzw. in `web_media/`. Die Webseite liest beides direkt aus dem Bot-Ordner
+- Bearbeiten und Löschen wird übernommen, beim Einrichten und bei jedem Start gleicht der Bot die letzten 50 Nachrichten ab
+
 ### 📖 Bot-Guide
 - `/setup-bot-guide` erstellt einen schreibgeschützten Kanal, der alle Funktionen des Bots erklärt
 - Zeigt nur, was auf dem Server tatsächlich eingerichtet ist. Erneut ausführen aktualisiert den Guide
@@ -93,7 +98,7 @@ AirForceBot/
 │   ├── games/                 # Spiele-Rollen & Spiele-Panel
 │   ├── general/               # Für alle: Status, Stats-Bestenlisten
 │   ├── setup/                 # Admin-Einrichtung: Willkommen, Regeln, AutoRole, Temp-Voice,
-│   │                          #   Bewerbungen, Bot-Guide, Stats (jeweils setup-/remove-)
+│   │                          #   Bewerbungen, Bot-Guide, Stats, Web-Feed (jeweils setup-/remove-)
 │   ├── skins/                 # Skin-Datenbank & Panel
 │   ├── isle/                  # Isle-Server-Verwaltung & Status
 │   ├── partner/               # Partner-Discords mit Infokarten
@@ -101,7 +106,9 @@ AirForceBot/
 ├── events/
 │   ├── guildMemberAdd.js      # Willkommen + AutoRole + Partner-Rolle
 │   ├── interactionCreate.js   # Slash-Commands, Rechtsklick-Befehle, Buttons, Formulare, Menüs
-│   ├── messageCreate.js       # Zählt Nachrichten & Bilder für die Stats
+│   ├── messageCreate.js       # Zählt Nachrichten & Bilder für die Stats, speichert News
+│   ├── messageUpdate.js       # Bearbeitete News übernehmen
+│   ├── messageDelete(Bulk).js # Gelöschte News entfernen
 │   ├── ready.js               # Login + Timer (Isle-Panel, Voice-Zeit, Stats-Kanäle)
 │   └── voiceStateUpdate.js    # Temporäre Sprachkanäle erstellen & aufräumen
 ├── announcements.js           # Ankündigungen: Formular, Vorschau, unsichtbarer Ping
@@ -114,6 +121,7 @@ AirForceBot/
 ├── skinsView.js               # Skin-Listen-Ansicht mit Pagination
 ├── stats.js                   # Aktivität zählen, Bestenlisten & Stats-Kanäle
 ├── tempVoice.js               # Temporäre Sprachkanäle mit Steuerpanel
+├── webFeed.js                 # News-Kanal für die Webseite spiegeln (inkl. Bilder)
 ├── welcomeEmbed.js            # Willkommensnachricht bauen
 ├── database.js                # SQLite-Setup & Tabellen
 ├── deploy-commands.js         # Registriert Slash-Commands bei Discord
@@ -227,6 +235,8 @@ pm2 restart airforcebot
 | 📊 Stats | `/setup-stats` | Stats-Kategorie mit Live-Kanälen erstellen oder fehlende Kanäle neu anlegen |
 | | `/remove-stats` | Stats-Kategorie löschen (gezählte Daten bleiben erhalten) |
 | 📢 Ankündigungen | `/ankuendigung` | Ankündigung per Formular mit Vorschau und unsichtbarem Ping posten |
+| 🌐 Web-Feed | `/setup-web-feed` | Beiträge eines Kanals als News auf der Webseite anzeigen |
+| | `/remove-web-feed` | News auf der Webseite abschalten (Beiträge bleiben gespeichert) |
 | 📖 Bot-Guide | `/setup-bot-guide` | Bot-Guide-Kanal erstellen oder aktualisieren |
 
 ---
