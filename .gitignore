@@ -1,8 +1,5 @@
 node_modules/
 .env
 bot_daten.db
-<<<<<<< HEAD
-=======
 bot_daten.db-*
->>>>>>> f55abc7a65a769bdfad698be3f09020333a40fab
 web_media/

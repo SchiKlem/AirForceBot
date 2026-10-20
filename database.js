@@ -186,21 +186,13 @@ db.exec(`
         channels TEXT
     );
 
-<<<<<<< HEAD
-    -- Tabelle für den News-Kanal, den die Webseite anzeigt (/setup-web-feed)
-=======
     -- Tabelle für den Kanal, dessen Beiträge auf der Webseite erscheinen
->>>>>>> f55abc7a65a769bdfad698be3f09020333a40fab
     CREATE TABLE IF NOT EXISTS web_feed_config (
         guild_id TEXT PRIMARY KEY,
         channel_id TEXT
     );
 
-<<<<<<< HEAD
-    -- Tabelle für die gespiegelten Beiträge (embeds/attachments: JSON, Bilder liegen in web_media/)
-=======
     -- Tabelle für die gespeicherten Beiträge (embeds/attachments: JSON, Bilder liegen in web_media/)
->>>>>>> f55abc7a65a769bdfad698be3f09020333a40fab
     CREATE TABLE IF NOT EXISTS web_announcements (
         message_id TEXT PRIMARY KEY,
         guild_id TEXT,
