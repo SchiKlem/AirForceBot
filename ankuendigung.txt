@@ -1,0 +1,18 @@
+# 📢 Bot-Update: Neue Funktionen
+
+Unser Bot hat ein umfangreiches Update erhalten. Hier die Neuerungen im Überblick:
+
+### 💬 Zitate
+Haltet die besten Sprüche dauerhaft fest, ob aus dem Chat oder dem Voice.
+- **Hinzufügen:** über das Panel in <#ZITATE_ID> oder per Rechtsklick auf eine Nachricht → *Apps* → *Zitat speichern*
+- **Anzeigen:** `/zitat` zeigt ein zufälliges Zitat, auf Wunsch von einer bestimmten Person
+
+### 📊 Server-Stats
+Die neue Stats-Kategorie zeigt, wer am aktivsten ist: Voice-Zeit, Nachrichten, Bilder, Zitate und Mitgliedschaftsdauer. Die vollständige Top 5 gibt es mit `/stats`.
+-# Gezählt wird ab heute, alle starten bei null.
+
+### 🎮 Spiele-Rollen
+In <#SPIELE_ID> wählt ihr per Klick eure Spiele aus. Jedes Spiel hat einen eigenen Bereich mit Chat und Voice, der nur mit der passenden Rolle sichtbar ist.
+
+📖 Alle Funktionen mit Anleitung findet ihr in <#GUIDE_ID>.
+Feedback und Ideen sind jederzeit willkommen.||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​||||​|| @everyone

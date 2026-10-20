@@ -37,6 +37,16 @@ module.exports = {
         const pingRole = interaction.options.getRole('ping_rolle');
         const kickOnReject = interaction.options.getBoolean('kick_bei_ablehnung') ?? true;
 
+        // Schutz vor vertauschten Kanälen: Abstimmungen dürfen nicht öffentlich landen
+        const welcome = db.prepare('SELECT welcome_channel_id FROM server_config WHERE guild_id = ?').get(interaction.guild.id);
+        if (reviewChannel.id === panelChannel.id || reviewChannel.id === welcome?.welcome_channel_id) {
+            return interaction.reply({
+                content: `❌ ${reviewChannel} ist schon der ${reviewChannel.id === panelChannel.id ? 'Panel' : 'Willkommens'}-Kanal. ` +
+                    'Wähle für die Abstimmung einen eigenen Kanal, den nur der Clan sieht.',
+                ephemeral: true,
+            });
+        }
+
         // Upsert, damit eigene Fragen erhalten bleiben
         db.prepare(`
             INSERT INTO application_config (guild_id, panel_channel_id, review_channel_id, voter_role_id, ping_role_id, kick_on_reject)
@@ -67,6 +77,12 @@ module.exports = {
             ? `Angenommene Bewerber bekommen <@&${serverConfig.auto_role_id}>.`
             : '⚠️ Es ist noch keine Rolle für angenommene Bewerber eingerichtet. Nutze `/setup-autorole`.';
 
+        // Können Bewerber (ohne Rolle) die Abstimmung über sich selbst mitlesen?
+        const publicReview = reviewChannel.permissionsFor(interaction.guild.roles.everyone).has(PermissionFlagsBits.ViewChannel);
+        const publicHint = publicReview
+            ? `\n\n⚠️ **Achtung:** ${reviewChannel} ist für @everyone sichtbar, Bewerber können also die Abstimmung mitlesen. Beschränke den Kanal auf den Clan.`
+            : '';
+
         await interaction.reply({
             content:
                 `✅ Bewerbungssystem eingerichtet!\n\n` +
@@ -77,7 +93,8 @@ module.exports = {
                 `• Bei Ablehnung: ${kickOnReject ? 'DM + Kick' : 'nur DM'}\n` +
                 `• ${autoRoleHint}\n\n` +
                 'Neue Mitglieder bekommen ab jetzt **keine** Rolle mehr beim Beitritt, sondern erst nach Annahme. ' +
-                'Eigene Fragen legst du mit `/setup-bewerbung-fragen` fest.',
+                'Eigene Fragen legst du mit `/setup-bewerbung-fragen` fest.' +
+                publicHint,
             allowedMentions: { parse: [] },
             ephemeral: true,
         });

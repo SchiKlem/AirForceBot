@@ -12,7 +12,11 @@ const client = new Client({
         GatewayIntentBits.GuildMembers,
         GatewayIntentBits.GuildVoiceStates
     ],
+<<<<<<< HEAD
     // Damit Bearbeiten/Löschen auch bei Nachrichten von vor dem letzten Neustart ankommt (Web-Feed)
+=======
+    // Damit Bearbeiten/Löschen auch bei Nachrichten von vor dem Bot-Start ankommt (Web-Feed)
+>>>>>>> f55abc7a65a769bdfad698be3f09020333a40fab
     partials: [Partials.Message]
 });
 

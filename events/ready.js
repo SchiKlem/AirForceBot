@@ -18,6 +18,9 @@ module.exports = {
         // Temporäre Sprachkanäle löschen, die leer wurden, während der Bot offline war
         cleanupTempChannels(client);
 
+        // Web-Feed nachholen: Beiträge, die während der Offline-Zeit gepostet, bearbeitet oder gelöscht wurden
+        syncAllFeeds(client);
+
         // Voice-Zeit jede Minute zählen, Stats-Kanäle alle 10 Minuten umbenennen
         setInterval(() => {
             try {
