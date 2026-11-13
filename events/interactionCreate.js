@@ -15,6 +15,7 @@ const { handleQuoteInteraction } = require("../quotes.js");
 const { handleGameInteraction } = require("../games.js");
 const { handlePartnerInteraction } = require("../partners.js");
 const { handleAnnouncementInteraction } = require("../announcements.js");
+const { handleBirthdayInteraction } = require("../birthdays.js");
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -24,6 +25,17 @@ module.exports = {
       if (interaction.isRepliable()) {
         await interaction.reply({
           content: "❌ Dieser Bot funktioniert nur auf Servern, nicht in DMs.",
+          ephemeral: true,
+        });
+      }
+      return;
+    }
+
+    // Nur mit "applications.commands" eingeladen: Befehle sind da, der Bot selbst aber nicht auf dem Server
+    if (!interaction.inCachedGuild()) {
+      if (interaction.isRepliable()) {
+        await interaction.reply({
+          content: "❌ Der Bot ist auf diesem Server nicht richtig eingeladen. Bitte neu einladen, mit den Scopes **bot** und **applications.commands**.",
           ephemeral: true,
         });
       }
@@ -53,11 +65,18 @@ module.exports = {
       try {
         await command.execute(interaction);
       } catch (error) {
-        console.error(error);
-        await interaction.reply({
-          content: "Beim Ausführen dieses Befehls ist ein Fehler aufgetreten!",
-          ephemeral: true,
-        });
+        console.error(`Fehler bei /${interaction.commandName}:`, error);
+        // Hat der Befehl schon geantwortet (z. B. deferReply), geht nur noch followUp
+        const content = "Beim Ausführen dieses Befehls ist ein Fehler aufgetreten!";
+        try {
+          if (interaction.deferred || interaction.replied) {
+            await interaction.followUp({ content, ephemeral: true });
+          } else {
+            await interaction.reply({ content, ephemeral: true });
+          }
+        } catch (replyError) {
+          console.error(`Fehlermeldung konnte nicht gesendet werden: ${replyError}`);
+        }
       }
       return;
     }
@@ -147,6 +166,22 @@ module.exports = {
       } catch (error) {
         console.error(`Fehler bei der Ankündigung: ${error}`);
         const content = "❌ Das hat nicht geklappt. Hat der Bot die nötigen Rechte?";
+        if (interaction.deferred || interaction.replied) {
+          await interaction.followUp({ content, ephemeral: true });
+        } else {
+          await interaction.reply({ content, ephemeral: true });
+        }
+      }
+      return;
+    }
+
+    // Geburtstage (Eintragen, Austragen, Formular)
+    if (interaction.customId?.startsWith("bday_")) {
+      try {
+        await handleBirthdayInteraction(interaction);
+      } catch (error) {
+        console.error(`Fehler bei den Geburtstagen: ${error}`);
+        const content = "❌ Das hat nicht geklappt.";
         if (interaction.deferred || interaction.replied) {
           await interaction.followUp({ content, ephemeral: true });
         } else {

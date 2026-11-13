@@ -15,6 +15,7 @@ function buildGuideEmbeds(guild, botName) {
     const gamePanel = db.prepare('SELECT * FROM game_panel WHERE guild_id = ?').get(guild.id);
     const gameCount = db.prepare('SELECT COUNT(*) AS n FROM games WHERE guild_id = ?').get(guild.id).n;
     const partnerConfig = db.prepare('SELECT * FROM partner_config WHERE guild_id = ?').get(guild.id);
+    const birthdayConfig = db.prepare('SELECT * FROM birthday_config WHERE guild_id = ?').get(guild.id);
 
     const sections = [];
     const toc = [];
@@ -121,6 +122,19 @@ function buildGuideEmbeds(guild, botName) {
             .setDescription(
                 `In <#${partnerConfig.channel_id}> findest du unsere Partner-Server mit kurzer Vorstellung und Beitreten-Button. ` +
                 `Owner eines Partner-Discords erkennst du an der Rolle <@&${partnerConfig.role_id}>.`
+            ));
+    }
+
+    if (birthdayConfig) {
+        toc.push('🎂 Geburtstage');
+        sections.push(new EmbedBuilder()
+            .setColor(COLOR)
+            .setTitle('🎂 Geburtstage')
+            .setDescription(
+                `Klicke in <#${birthdayConfig.channel_id}> auf **Geburtstag eintragen**, wähle Tag und Monat, fertig. ` +
+                'Das Geburtsjahr ist freiwillig.\n\n' +
+                'An deinem Geburtstag gratuliert dir der Bot mit einer eigenen Karte, und alle können dir im Thread darunter schreiben. ' +
+                'Die Übersicht im Kanal zeigt, wer als Nächstes feiert. Mit **Austragen** entfernst du deinen Eintrag wieder.'
             ));
     }
 

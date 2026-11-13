@@ -3,6 +3,7 @@ const { updateAllPanels } = require('../isleStatus.js');
 const { cleanupTempChannels } = require('../tempVoice.js');
 const { tickVoice, updateStatsChannels, VOICE_TICK_SECONDS } = require('../stats.js');
 const { syncAllFeeds } = require('../webFeed.js');
+const { checkAllBirthdays } = require('../birthdays.js');
 
 module.exports = {
     name: Events.ClientReady,
@@ -31,5 +32,9 @@ module.exports = {
         }, VOICE_TICK_SECONDS * 1000);
         updateStatsChannels(client);
         setInterval(() => updateStatsChannels(client), 10 * 60 * 1000);
+
+        // Geburtstage alle 5 Minuten prüfen: gratuliert kurz nach Mitternacht und zeichnet die Übersicht einmal am Tag neu
+        checkAllBirthdays(client);
+        setInterval(() => checkAllBirthdays(client), 5 * 60 * 1000);
     },
 };

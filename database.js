@@ -207,6 +207,32 @@ db.exec(`
         created_at INTEGER,
         edited_at INTEGER
     );
+
+    -- Tabelle für eingetragene Geburtstage (year ist freiwillig, nur für "wird 25")
+    CREATE TABLE IF NOT EXISTS birthdays (
+        guild_id TEXT,
+        user_id TEXT,
+        day INTEGER,
+        month INTEGER,
+        year INTEGER,
+        PRIMARY KEY (guild_id, user_id)
+    );
+
+    -- Tabelle für den Geburtstagskanal (message_id: Übersicht, last_refresh: Tag des letzten Neuzeichnens)
+    CREATE TABLE IF NOT EXISTS birthday_config (
+        guild_id TEXT PRIMARY KEY,
+        channel_id TEXT,
+        message_id TEXT,
+        last_refresh TEXT
+    );
+
+    -- Tabelle, wem in welchem Jahr schon gratuliert wurde (damit niemand doppelt gepingt wird)
+    CREATE TABLE IF NOT EXISTS birthday_congrats (
+        guild_id TEXT,
+        user_id TEXT,
+        year INTEGER,
+        PRIMARY KEY (guild_id, user_id, year)
+    );
 `);
 
 try {

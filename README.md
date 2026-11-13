@@ -55,6 +55,13 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 - `/zitat` zeigt ein zufälliges Zitat, optional von einer bestimmten Person oder per Nummer, mit **🎲 Noch eins**-Button
 - Löschen dürfen die zitierte Person, wer das Zitat gespeichert hat, und Mods
 
+### 🎂 Geburtstage
+- `/setup-geburtstage` erstellt den Kanal `🎂・geburtstage` mit einer Übersicht, die sich selbst aktualisiert
+- **🎂 Geburtstag eintragen** öffnet ein Formular (Tag, Monat aus Dropdown, Geburtsjahr optional), **Austragen** entfernt den Eintrag
+- Die Übersicht ist ein **gerendertes Bild**: Zeitstrahl ab heute mit Profilbildern der nächsten 6, Countdown, „wird 25“ und einem Mini-Diagramm „Geburtstage pro Monat“. Darunter steht die komplette Liste nach Monaten
+- Am Geburtstag (deutsche Zeit) pingt der Bot die Person mit einer eigenen **Glückwunsch-Karte** und öffnet einen Thread für Glückwünsche. Jeder wird nur einmal pro Jahr gepingt
+- Wer am 29. Februar Geburtstag hat, wird in normalen Jahren am 28. gefeiert. Ausgetretene erscheinen nicht, ihr Eintrag bleibt aber gespeichert
+
 ### 📊 Server-Stats
 - `/setup-stats` erstellt oben im Server eine Kategorie mit gesperrten Kanälen, deren **Namen die Stats live anzeigen** (Aktualisierung alle 10 Minuten):
   - Mitgliederzahl, meiste Voice-Zeit, meiste Nachrichten, meiste Bilder, meistzitiert, am längsten dabei
@@ -86,6 +93,7 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 | Discord-Library | [discord.js](https://discord.js.org/) v14 |
 | Datenbank | [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) (lokale `bot_daten.db`) |
 | Server-Abfragen | [gamedig](https://github.com/gamedig/node-gamedig) |
+| Bilder | [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas) mit Schrift Poppins (`assets/fonts/`, OFL-Lizenz) |
 | Prozess-Manager | [pm2](https://pm2.keymetrics.io/) |
 
 ---
@@ -96,6 +104,7 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 AirForceBot/
 ├── commands/
 │   ├── ankuendigung/          # Ankündigungen mit Vorschau
+│   ├── geburtstage/           # Geburtstagskanal einrichten
 │   ├── games/                 # Spiele-Rollen & Spiele-Panel
 │   ├── general/               # Für alle: Status, Stats-Bestenlisten
 │   ├── setup/                 # Admin-Einrichtung: Willkommen, Regeln, AutoRole, Temp-Voice,
@@ -114,6 +123,8 @@ AirForceBot/
 │   └── voiceStateUpdate.js    # Temporäre Sprachkanäle erstellen & aufräumen
 ├── announcements.js           # Ankündigungen: Formular, Vorschau, unsichtbarer Ping
 ├── applications.js            # Bewerbungssystem mit Community-Abstimmung
+├── birthdays.js               # Geburtstage: Formular, Übersicht, tägliche Glückwünsche
+├── birthdayCard.js            # Zeichnet Zeitstrahl und Glückwunsch-Karte als Bild
 ├── botGuide.js                # Baut den Bot-Guide je nach eingerichteten Funktionen
 ├── games.js                   # Spiele-Rollen: Panel, Kategorien & Rechte
 ├── isleStatus.js              # Server-Query-Logik & Embed-Bau
@@ -233,6 +244,8 @@ pm2 restart airforcebot
 | | `/partner-remove` | Partner samt Infokarte entfernen |
 | 💬 Zitate | `/setup-zitate` | Zitate-Wand mit Panel erstellen oder das Panel wieder nach unten holen |
 | | `/remove-zitate` | Zitate-Wand abschalten (Zitate bleiben gespeichert) |
+| 🎂 Geburtstage | `/setup-geburtstage` | Geburtstagskanal mit Übersicht erstellen oder die Übersicht wieder nach unten holen |
+| | `/remove-geburtstage` | Geburtstage abschalten (Einträge bleiben gespeichert) |
 | 📊 Stats | `/setup-stats` | Stats-Kategorie mit Live-Kanälen erstellen oder fehlende Kanäle neu anlegen |
 | | `/remove-stats` | Stats-Kategorie löschen (gezählte Daten bleiben erhalten) |
 | 📢 Ankündigungen | `/ankuendigung` | Ankündigung per Formular mit Vorschau und unsichtbarem Ping posten |
