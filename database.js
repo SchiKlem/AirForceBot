@@ -233,6 +233,37 @@ db.exec(`
         year INTEGER,
         PRIMARY KEY (guild_id, user_id, year)
     );
+
+    -- Tabelle für Glücksräder (items/settings: JSON, kind: custom, voice oder games, rotation: wo das Rad zuletzt stehen blieb)
+    CREATE TABLE IF NOT EXISTS wheels (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT,
+        owner_id TEXT,
+        kind TEXT DEFAULT 'custom',
+        name TEXT,
+        items TEXT,
+        settings TEXT,
+        rotation REAL DEFAULT 0.3,
+        created_at INTEGER
+    );
+
+    -- Tabelle für den Glücksrad-Kanal (message_id: Panel, current_wheel_id: gerade ausgewähltes Rad)
+    CREATE TABLE IF NOT EXISTS wheel_config (
+        guild_id TEXT PRIMARY KEY,
+        channel_id TEXT,
+        message_id TEXT,
+        current_wheel_id INTEGER
+    );
+
+    -- Tabelle für alle Ergebnisse der Glücksräder
+    CREATE TABLE IF NOT EXISTS wheel_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT,
+        wheel_id INTEGER,
+        label TEXT,
+        spun_by TEXT,
+        created_at INTEGER
+    );
 `);
 
 try {

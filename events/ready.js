@@ -4,6 +4,7 @@ const { cleanupTempChannels } = require('../tempVoice.js');
 const { tickVoice, updateStatsChannels, VOICE_TICK_SECONDS } = require('../stats.js');
 const { syncAllFeeds } = require('../webFeed.js');
 const { checkAllBirthdays } = require('../birthdays.js');
+const { refreshAllPanels } = require('../wheel.js');
 
 module.exports = {
     name: Events.ClientReady,
@@ -21,6 +22,9 @@ module.exports = {
 
         // Web-Feed nachholen: Beiträge, die während der Offline-Zeit gepostet, bearbeitet oder gelöscht wurden
         syncAllFeeds(client);
+
+        // Glücksrad-Panels neu zeichnen, falls der Bot mitten in einer Drehung beendet wurde
+        refreshAllPanels(client);
 
         // Voice-Zeit jede Minute zählen, Stats-Kanäle alle 10 Minuten umbenennen
         setInterval(() => {

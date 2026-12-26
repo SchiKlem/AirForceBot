@@ -62,6 +62,15 @@ Ein maßgeschneiderter Discord-Bot für den **AirForce1**-ClanServer, gebaut mit
 - Am Geburtstag (deutsche Zeit) pingt der Bot die Person mit einer eigenen **Glückwunsch-Karte** und öffnet einen Thread für Glückwünsche. Jeder wird nur einmal pro Jahr gepingt
 - Wer am 29. Februar Geburtstag hat, wird in normalen Jahren am 28. gefeiert. Ausgetretene erscheinen nicht, ihr Eintrag bleibt aber gespeichert
 
+### 🎡 Glücksrad
+- `/setup-gluecksrad` erstellt den Kanal `🎡・glücksrad` mit einem Panel, über das jeder Räder bauen und **live für alle** drehen kann
+- Aussehen und Dreh-Physik stammen aus der Desktop-App "gluecksrad". Der Gewinner wird zuerst gewichtet ausgelost, danach zeichnet der Bot die passende Drehung als GIF
+- **➕ Neues Rad**: ein Eintrag pro Zeile, dazu optional Personen (mit Profilbild) und eigene Bilder. `Pizza x2 #ff8800 | mit Käse` heißt doppelte Chance, eigene Farbe und Beschreibung
+- **🎙️ Voice-Rad** nimmt alle aus dem eigenen Sprachkanal, **🎮 Spiele-Rad** alle Spiele aus `/game-add`
+- **🎨 Design**: 9 Farbpaletten, 3 Auslauf-Arten, Dauer, Text in der Mitte, Konfetti und "Gewinner danach pausieren"
+- **📜 Verlauf** mit Statistik. Bearbeiten und löschen können ein Rad nur sein Ersteller und Mods mit "Nachrichten verwalten"
+- Hochgeladene Bilder liegen in `wheel_media/`
+
 ### 📊 Server-Stats
 - `/setup-stats` erstellt oben im Server eine Kategorie mit gesperrten Kanälen, deren **Namen die Stats live anzeigen** (Aktualisierung alle 10 Minuten):
   - Mitgliederzahl, meiste Voice-Zeit, meiste Nachrichten, meiste Bilder, meistzitiert, am längsten dabei
@@ -106,6 +115,7 @@ AirForceBot/
 │   ├── ankuendigung/          # Ankündigungen mit Vorschau
 │   ├── geburtstage/           # Geburtstagskanal einrichten
 │   ├── games/                 # Spiele-Rollen & Spiele-Panel
+│   ├── gluecksrad/            # Glücksrad-Kanal einrichten
 │   ├── general/               # Für alle: Status, Stats-Bestenlisten
 │   ├── setup/                 # Admin-Einrichtung: Willkommen, Regeln, AutoRole, Temp-Voice,
 │   │                          #   Bewerbungen, Bot-Guide, Stats, Web-Feed (jeweils setup-/remove-)
@@ -135,6 +145,9 @@ AirForceBot/
 ├── tempVoice.js               # Temporäre Sprachkanäle mit Steuerpanel
 ├── webFeed.js                 # Web-Feed: Beiträge & Bilder für die Webseite speichern
 ├── welcomeEmbed.js            # Willkommensnachricht bauen
+├── wheel.js                   # Glücksrad: Panel, Formulare, Drehung, Verlauf
+├── wheelRender.js             # Zeichnet Rad und Dreh-Animation in einem eigenen Thread
+├── wheelGif.js                # GIF-Encoder, der nur geänderte Pixel speichert
 ├── database.js                # SQLite-Setup & Tabellen
 ├── deploy-commands.js         # Registriert Slash-Commands bei Discord
 ├── index.js                   # Bot-Einstiegspunkt
@@ -246,6 +259,8 @@ pm2 restart airforcebot
 | | `/remove-zitate` | Zitate-Wand abschalten (Zitate bleiben gespeichert) |
 | 🎂 Geburtstage | `/setup-geburtstage` | Geburtstagskanal mit Übersicht erstellen oder die Übersicht wieder nach unten holen |
 | | `/remove-geburtstage` | Geburtstage abschalten (Einträge bleiben gespeichert) |
+| 🎡 Glücksrad | `/setup-gluecksrad` | Glücksrad-Kanal erstellen oder das Rad wieder nach unten holen |
+| | `/remove-gluecksrad` | Glücksrad abschalten (Räder bleiben gespeichert) |
 | 📊 Stats | `/setup-stats` | Stats-Kategorie mit Live-Kanälen erstellen oder fehlende Kanäle neu anlegen |
 | | `/remove-stats` | Stats-Kategorie löschen (gezählte Daten bleiben erhalten) |
 | 📢 Ankündigungen | `/ankuendigung` | Ankündigung per Formular mit Vorschau und unsichtbarem Ping posten |
@@ -257,7 +272,7 @@ pm2 restart airforcebot
 
 ## 🔒 Sicherheit
 
-- `.env`, `bot_daten.db` (inkl. WAL-Dateien) und `web_media/` sind über `.gitignore` vom Repository ausgeschlossen
+- `.env`, `bot_daten.db` (inkl. WAL-Dateien), `web_media/` und `wheel_media/` sind über `.gitignore` vom Repository ausgeschlossen
 - Der Server nutzt einen dedizierten **Deploy-Key** mit Lesezugriff, um dieses private Repository zu klonen
 - Admin-Befehle sind über `PermissionFlagsBits.Administrator` abgesichert
 

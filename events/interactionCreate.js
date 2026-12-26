@@ -16,6 +16,7 @@ const { handleGameInteraction } = require("../games.js");
 const { handlePartnerInteraction } = require("../partners.js");
 const { handleAnnouncementInteraction } = require("../announcements.js");
 const { handleBirthdayInteraction } = require("../birthdays.js");
+const { handleWheelInteraction } = require("../wheel.js");
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -182,6 +183,22 @@ module.exports = {
       } catch (error) {
         console.error(`Fehler bei den Geburtstagen: ${error}`);
         const content = "❌ Das hat nicht geklappt.";
+        if (interaction.deferred || interaction.replied) {
+          await interaction.followUp({ content, ephemeral: true });
+        } else {
+          await interaction.reply({ content, ephemeral: true });
+        }
+      }
+      return;
+    }
+
+    // Glücksrad (Drehen, Rad-Auswahl, Formulare)
+    if (interaction.customId?.startsWith("wheel_")) {
+      try {
+        await handleWheelInteraction(interaction);
+      } catch (error) {
+        console.error(`Fehler beim Glücksrad: ${error}`);
+        const content = "❌ Das hat nicht geklappt. Versuch es gleich nochmal.";
         if (interaction.deferred || interaction.replied) {
           await interaction.followUp({ content, ephemeral: true });
         } else {

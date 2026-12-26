@@ -16,6 +16,7 @@ function buildGuideEmbeds(guild, botName) {
     const gameCount = db.prepare('SELECT COUNT(*) AS n FROM games WHERE guild_id = ?').get(guild.id).n;
     const partnerConfig = db.prepare('SELECT * FROM partner_config WHERE guild_id = ?').get(guild.id);
     const birthdayConfig = db.prepare('SELECT * FROM birthday_config WHERE guild_id = ?').get(guild.id);
+    const wheelConfig = db.prepare('SELECT * FROM wheel_config WHERE guild_id = ?').get(guild.id);
 
     const sections = [];
     const toc = [];
@@ -136,6 +137,21 @@ function buildGuideEmbeds(guild, botName) {
                 'An deinem Geburtstag gratuliert dir der Bot mit einer eigenen Karte, und alle können dir im Thread darunter schreiben. ' +
                 'Die Übersicht im Kanal zeigt, wer als Nächstes feiert. Mit **Austragen** entfernst du deinen Eintrag wieder.'
             ));
+    }
+
+    if (wheelConfig) {
+        toc.push('🎡 Glücksrad');
+        const text =
+            `In <#${wheelConfig.channel_id}> steht ein Glücksrad, das sich live für alle dreht. Drehen darf jeder.\n\n` +
+            '**➕ Neues Rad** baut dein eigenes, auch mit Personen oder Bildern. ' +
+            '**🎙️ Voice-Rad** nimmt alle aus deinem Sprachkanal. Ändern und löschen können ein Rad nur sein Ersteller und das Team.';
+
+        // Discord erlaubt höchstens 10 Embeds pro Nachricht, deshalb teilt sich das Rad einen Abschnitt mit den Geburtstagen
+        if (birthdayConfig) {
+            sections[sections.length - 1].addFields({ name: '🎡 Glücksrad', value: text });
+        } else {
+            sections.push(new EmbedBuilder().setColor(COLOR).setTitle('🎡 Glücksrad').setDescription(text));
+        }
     }
 
     toc.push('💬 Zitate');

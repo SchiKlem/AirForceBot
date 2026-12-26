@@ -3,3 +3,4 @@ node_modules/
 bot_daten.db
 bot_daten.db-*
 web_media/
+wheel_media/
