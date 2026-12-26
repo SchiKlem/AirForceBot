@@ -103,29 +103,6 @@ function buildGuideEmbeds(guild, botName) {
             },
         ));
 
-    if (gamePanel && gameCount > 0) {
-        toc.push('🎮 Spiele-Rollen');
-        sections.push(new EmbedBuilder()
-            .setColor(COLOR)
-            .setTitle('🎮 Spiele-Rollen')
-            .setDescription(
-                'Für viele Spiele gibt es eigene Bereiche, die du erst siehst, wenn du die passende Rolle hast.\n\n' +
-                `Klicke in <#${gamePanel.channel_id}> auf ein Spiel, um die Rolle zu bekommen. ` +
-                'Ein zweiter Klick nimmt sie wieder weg und blendet den Bereich aus.'
-            ));
-    }
-
-    if (partnerConfig) {
-        toc.push('🤝 Partner');
-        sections.push(new EmbedBuilder()
-            .setColor(COLOR)
-            .setTitle('🤝 Partner')
-            .setDescription(
-                `In <#${partnerConfig.channel_id}> findest du unsere Partner-Server mit kurzer Vorstellung und Beitreten-Button. ` +
-                `Owner eines Partner-Discords erkennst du an der Rolle <@&${partnerConfig.role_id}>.`
-            ));
-    }
-
     if (birthdayConfig) {
         toc.push('🎂 Geburtstage');
         sections.push(new EmbedBuilder()
@@ -216,7 +193,7 @@ function buildGuideEmbeds(guild, botName) {
         .setColor(COLOR)
         .setTitle('⌨️ Befehlsübersicht')
         .setDescription(commands.join('\n'))
-        .setFooter({ text: 'Fragen oder Probleme? Wende dich jederzeit an das Team. • Zuletzt aktualisiert' })
+        .setFooter({ text: 'Fragen oder Probleme? Wende dich jederzeit an Klemens. • Zuletzt aktualisiert' })
         .setTimestamp());
 
     const header = new EmbedBuilder()
