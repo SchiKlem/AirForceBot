@@ -196,6 +196,7 @@ async function congratulate(channel, entry, now) {
         day: now.day,
         month: now.month,
         year: now.year,
+        serverName: member.guild.name,
     });
 
     const wish = WISHES[Math.floor(Math.random() * WISHES.length)];

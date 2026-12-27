@@ -6,8 +6,11 @@ for (const weight of ['Regular', 'SemiBold', 'Bold', 'ExtraBold']) {
     GlobalFonts.registerFromPath(path.join(__dirname, 'assets', 'fonts', `Poppins-${weight}.ttf`), 'Poppins');
 }
 
+// B612 wurde für Cockpit-Anzeigen entworfen und steht auf der Bordkarte
+GlobalFonts.registerFromPath(path.join(__dirname, 'assets', 'fonts', 'B612-Regular.ttf'), 'B612');
+GlobalFonts.registerFromPath(path.join(__dirname, 'assets', 'fonts', 'B612-Bold.ttf'), 'B612');
+
 const MONTHS_SHORT = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'];
-const MONTHS_LONG = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const MONTH_LETTERS =['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
 const C = {
@@ -20,6 +23,15 @@ const C = {
     pink: '#ff6fae',
     violet: '#9b7bff',
     cyan: '#4fd6e8',
+};
+// Farben der Bordkarte
+const T = {
+    paper: '#efe5cf',
+    ink: '#231d19',
+    muted: '#75685a',
+    line: '#cdbfa2',
+    red: '#a3201b',
+    slate: '#334155',
 };
 const RING_COLORS = [C.pink, C.violet, C.cyan, C.gold];
 const CONFETTI_COLORS = [C.gold, C.pink, C.violet, C.cyan, '#ffffff'];
@@ -356,59 +368,190 @@ function drawMonthStrip(ctx, W, H, monthCounts, currentMonth) {
 }
 
 /**
- * Glückwunsch-Karte für den Geburtstag selbst.
+ * Glückwunsch-Karte für den Geburtstag selbst: eine Bordkarte vom alten ins neue Lebensjahr.
  */
-async function renderCongratsCard({ name, avatarUrl, turning, day, month, year }) {
+async function renderCongratsCard({ name, avatarUrl, turning, day, month, year, serverName }) {
     const W = 1400;
     const H = 560;
+    const TEAR = 1040; // hier wird der Abschnitt abgerissen
     const canvas = createCanvas(W, H);
     const ctx = canvas.getContext('2d');
-    const AX = 300;
-    const AY = H / 2;
+    const rand = seededRandom(year * 400 + month * 32 + day + name.length);
+    const passenger = cleanName(name);
+    const shortDate = `${String(day).padStart(2, '0')}. ${MONTHS_SHORT[month - 1]}`;
 
-    drawBackground(ctx, W, H, year * 400 + month * 32 + day + name.length, {
-        x: AX, y: AY, r: 460, color: 'rgba(255, 201, 77, 0.32)',
-    });
+    const text = (value, x, y, font, color, align = 'left') => {
+        ctx.font = font;
+        ctx.fillStyle = color;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(value, x, y);
+    };
+    const field = (label, value, x, y, size = 32) => {
+        text(label, x, y, '400 19px B612', T.muted);
+        text(value, x, y + size + 6, `700 ${size}px B612`, T.ink);
+    };
+    // Schrift verkleinern, bis der Text passt, erst danach kürzen
+    const fitted = (value, x, y, maxWidth, size, minSize) => {
+        for (; size > minSize; size -= 2) {
+            ctx.font = `700 ${size}px B612, Poppins`;
+            if (ctx.measureText(value).width <= maxWidth) break;
+        }
+        ctx.font = `700 ${size}px B612, Poppins`;
+        text(fitText(ctx, value, maxWidth), x, y, ctx.font, T.ink);
+    };
 
-    drawAvatar(ctx, await loadAvatar(avatarUrl), name, AX, AY, 170, [C.gold, C.pink, C.violet, C.gold], 12);
+    // Papier mit Kerben an der Abrisskante, drumherum bleibt das Bild durchsichtig
+    ctx.beginPath();
+    ctx.roundRect(0, 0, W, H, 26);
+    ctx.fillStyle = T.paper;
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    for (let i = 0; i < 1400; i++) {
+        ctx.fillStyle = rand() < 0.5 ? 'rgba(90, 66, 30, 0.10)' : 'rgba(255, 255, 255, 0.35)';
+        ctx.fillRect(rand() * W, rand() * H, 1 + rand() * 5, 1);
+    }
 
-    const textX = 560;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = C.gold;
-    ctx.font = '700 26px Poppins';
-    ctx.letterSpacing = '8px';
-    ctx.fillText('HAPPY BIRTHDAY', textX, 170);
-    ctx.letterSpacing = '0px';
+    // Kopfzeile
+    ctx.fillStyle = T.red;
+    ctx.fillRect(0, 0, W, 92);
+    drawPlane(ctx, 74, 46, 27, T.paper);
+    ctx.font = '700 36px B612, Poppins';
+    text(fitText(ctx, cleanName(serverName || 'Geburtstagsflug'), 560), 120, 59, ctx.font, T.paper);
+    text('Bordkarte', TEAR - 44, 58, '400 32px B612', T.paper, 'right');
+    text('Abschnitt', W - 44, 58, '400 26px B612', T.paper, 'right');
+    ctx.restore();
 
-    ctx.fillStyle = C.text;
-    ctx.font = '800 76px Poppins';
-    ctx.fillText('Alles Gute,', textX, 260);
-    const nameGradient = ctx.createLinearGradient(textX, 0, W - 80, 0);
-    nameGradient.addColorStop(0, C.pink);
-    nameGradient.addColorStop(1, C.violet);
-    ctx.fillStyle = nameGradient;
-    ctx.fillText(fitText(ctx, `${cleanName(name)}!`, W - textX - 70), textX, 350);
+    // Passfoto
+    const photo = { x: 48, y: 136, w: 276, h: 330 };
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(photo.x, photo.y, photo.w, photo.h, 6);
+    ctx.clip();
+    const avatar = await loadAvatar(avatarUrl);
+    if (avatar) {
+        const s = Math.max(photo.w / avatar.width, photo.h / avatar.height);
+        ctx.drawImage(avatar, photo.x + (photo.w - avatar.width * s) / 2, photo.y + (photo.h - avatar.height * s) / 2, avatar.width * s, avatar.height * s);
+    } else {
+        ctx.fillStyle = T.slate;
+        ctx.fillRect(photo.x, photo.y, photo.w, photo.h);
+        text(passenger.charAt(0).toUpperCase(), photo.x + photo.w / 2, photo.y + photo.h / 2 + 62, '700 170px B612, Poppins', T.paper, 'center');
+    }
+    ctx.restore();
+
+    // Passagier und Strecke
+    const x = 372;
+    const width = TEAR - 44 - x;
+    text('Passagier', x, 158, '400 19px B612', T.muted);
+    fitted(passenger, x, 222, width, 60, 34);
 
     if (turning) {
-        ctx.font = '700 30px Poppins';
-        const label = `wird heute ${turning}`;
-        const width = ctx.measureText(label).width + 48;
+        text('Von', x, 276, '400 19px B612', T.muted);
+        text('Nach', x + 430, 276, '400 19px B612', T.muted);
+        text(String(turning - 1), x - 4, 372, '700 104px B612', T.ink);
+        text(String(turning), x + 426, 372, '700 104px B612', T.red);
+        const from = x + 170;
+        const to = x + 390;
+        ctx.strokeStyle = T.ink;
+        ctx.lineWidth = 4;
+        ctx.setLineDash([4, 12]);
         ctx.beginPath();
-        ctx.roundRect(textX, 392, width, 54, 27);
-        ctx.fillStyle = C.gold;
-        ctx.fill();
-        ctx.fillStyle = C.bgBottom;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(label, textX + 24, 420);
+        ctx.moveTo(from, 336);
+        ctx.lineTo(to, 336);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = T.paper;
+        ctx.fillRect((from + to) / 2 - 42, 300, 84, 72);
+        drawPlane(ctx, (from + to) / 2, 336, 32, T.ink);
     } else {
-        ctx.fillStyle = C.muted;
-        ctx.font = '400 30px Poppins';
-        ctx.fillText(`${day}. ${MONTHS_LONG[month - 1]} – dein Tag.`, textX, 425);
+        text('Dein Tag', x, 276, '400 19px B612', T.muted);
+        text(shortDate, x - 4, 372, '700 104px B612', T.red);
+    }
+
+    ctx.fillStyle = T.line;
+    ctx.fillRect(x, 404, width, 2);
+    field('Datum', `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}`, x, 440, 30);
+    field('Gate', 'Kuchen', x + 270, 440, 30);
+    field('Platz', '1A', x + 450, 440, 30);
+    text('Boarding läuft. Geschenke bitte griffbereit halten.', x, 520, '400 21px B612', T.muted);
+
+    // Stempel auf der Unterkante des Fotos
+    ctx.save();
+    ctx.translate(photo.x + photo.w / 2, photo.y + photo.h - 6);
+    ctx.rotate(-0.1);
+    ctx.globalAlpha = 0.95;
+    ctx.strokeStyle = T.red;
+    ctx.fillStyle = T.paper;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.roundRect(-112, -40, 224, 80, 8);
+    ctx.fill();
+    ctx.stroke();
+    text('Alles Gute!', 0, 12, '700 33px B612', T.red, 'center');
+    ctx.restore();
+
+    // Abschnitt zum Abreißen
+    const sx = TEAR + 44;
+    const sw = W - 44 - sx;
+    text('Passagier', sx, 158, '400 19px B612', T.muted);
+    fitted(passenger, sx, 196, sw, 32, 22);
+    if (turning) field('Strecke', `${turning - 1}–${turning}`, sx, 240, 40);
+    else field('Datum', shortDate, sx, 240, 36);
+    field('Platz', '1A', sx + 190, 240, 40);
+    ctx.fillStyle = T.ink;
+    for (let bx = sx; bx < sx + sw;) {
+        const bar = 2 + Math.floor(rand() * 4) * 2;
+        ctx.fillRect(bx, 330, Math.min(bar, sx + sw - bx), 146);
+        bx += bar + 2 + Math.floor(rand() * 3) * 2;
+    }
+    text(`${year}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`, sx, 510, '700 22px B612', T.muted);
+
+    // Perforation und Kerben werden aus dem Papier gestanzt
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = '#000';
+    for (let y = 40; y < H - 30; y += 20) {
+        ctx.beginPath();
+        ctx.arc(TEAR, y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    for (const y of [0, H]) {
+        ctx.beginPath();
+        ctx.arc(TEAR, y, 24, 0, Math.PI * 2);
+        ctx.fill();
     }
 
     return canvas.toBuffer('image/png');
+}
+
+// Flugzeug von oben, fliegt nach rechts
+function drawPlane(ctx, x, y, r, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(r / 10, r / 10);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(10, 0);
+    ctx.quadraticCurveTo(9, -1.5, 6, -1.5);
+    ctx.lineTo(2.5, -1.5);
+    ctx.lineTo(-2.5, -9);
+    ctx.lineTo(-4.8, -9);
+    ctx.lineTo(-2.2, -1.5);
+    ctx.lineTo(-6.2, -1.3);
+    ctx.lineTo(-8.2, -4);
+    ctx.lineTo(-9.8, -4);
+    ctx.lineTo(-8.8, 0);
+    ctx.lineTo(-9.8, 4);
+    ctx.lineTo(-8.2, 4);
+    ctx.lineTo(-6.2, 1.3);
+    ctx.lineTo(-2.2, 1.5);
+    ctx.lineTo(-4.8, 9);
+    ctx.lineTo(-2.5, 9);
+    ctx.lineTo(2.5, 1.5);
+    ctx.lineTo(6, 1.5);
+    ctx.quadraticCurveTo(9, 1.5, 10, 0);
+    ctx.fill();
+    ctx.restore();
 }
 
 module.exports = { renderTimeline, renderCongratsCard };
