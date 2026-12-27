@@ -23,7 +23,7 @@ Geschrieben in Node.js mit [discord.js](https://discord.js.org/). Alle Daten lie
 | Funktion | Beschreibung |
 |---|---|
 | Glücksrad | Eigene Räder mit Text, Personen oder Bildern. Die Drehung ist im Kanal für alle sichtbar |
-| Geburtstage | Gezeichneter Kalender und eine Glückwunschkarte am Geburtstag |
+| Geburtstage | Abflugtafel mit den nächsten Geburtstagen und eine Bordkarte als Glückwunsch |
 | Zitate | Nachrichten per Rechtsklick oder Formular speichern und zufällig wieder abrufen |
 | Statistiken | Bestenlisten für Voice-Zeit, Nachrichten, Bilder und Zitate, auch als Kanalnamen |
 | Sprachkanäle | Eigener Kanal beim Betreten, mit Steuerpanel für Name, Limit und Teilnehmer. Leere Kanäle werden gelöscht |

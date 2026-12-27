@@ -13,7 +13,7 @@ const {
 const db = require('./database.js');
 const { renderTimeline, renderCongratsCard } = require('./birthdayCard.js');
 
-const COLOR = '#ff6fae';
+const COLOR = '#f0b43c';
 const TIME_ZONE = 'Europe/Berlin';
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 

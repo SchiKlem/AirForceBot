@@ -11,19 +11,7 @@ GlobalFonts.registerFromPath(path.join(__dirname, 'assets', 'fonts', 'B612-Regul
 GlobalFonts.registerFromPath(path.join(__dirname, 'assets', 'fonts', 'B612-Bold.ttf'), 'B612');
 
 const MONTHS_SHORT = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'];
-const MONTH_LETTERS =['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
-const C = {
-    bgTop: '#1c1038',
-    bgBottom: '#0b0818',
-    text: '#ffffff',
-    muted: '#a99cc9',
-    faint: 'rgba(255, 255, 255, 0.08)',
-    gold: '#ffc94d',
-    pink: '#ff6fae',
-    violet: '#9b7bff',
-    cyan: '#4fd6e8',
-};
 // Farben der Bordkarte
 const T = {
     paper: '#efe5cf',
@@ -33,10 +21,19 @@ const T = {
     red: '#a3201b',
     slate: '#334155',
 };
-const RING_COLORS = [C.pink, C.violet, C.cyan, C.gold];
-const CONFETTI_COLORS = [C.gold, C.pink, C.violet, C.cyan, '#ffffff'];
 
-// Fester Zufall, damit das Konfetti bei jedem Neuzeichnen am selben Tag gleich aussieht
+// Farben der Abflugtafel
+const B = {
+    board: '#111315',
+    flapTop: '#2a2d31',
+    flapBottom: '#222529',
+    text: '#f1ead9',
+    muted: '#98948b',
+    line: '#33363a',
+    amber: '#f0b43c',
+};
+
+// Fester Zufall, damit Papier und Strichcode einer Karte immer gleich aussehen
 function seededRandom(seed) {
     let a = seed >>> 0;
     return () => {
@@ -48,7 +45,7 @@ function seededRandom(seed) {
     };
 }
 
-// Poppins kennt keine Emojis und keine exotischen Zeichen, die würden als Kästchen erscheinen
+// Die Schriften kennen keine Emojis und keine exotischen Zeichen, die würden als Kästchen erscheinen
 function cleanName(name) {
     const cleaned = name
         .replace(/[\p{Extended_Pictographic}‍️]/gu, '')
@@ -64,39 +61,6 @@ function fitText(ctx, text, maxWidth) {
     return short.trimEnd() + '…';
 }
 
-function drawBackground(ctx, width, height, seed, glow) {
-    const bg = ctx.createLinearGradient(0, 0, 0, height);
-    bg.addColorStop(0, C.bgTop);
-    bg.addColorStop(1, C.bgBottom);
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, width, height);
-
-    if (glow) {
-        const radial = ctx.createRadialGradient(glow.x, glow.y, 0, glow.x, glow.y, glow.r);
-        radial.addColorStop(0, glow.color);
-        radial.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = radial;
-        ctx.fillRect(0, 0, width, height);
-    }
-
-    const rand = seededRandom(seed);
-    for (let i = 0; i < 90; i++) {
-        ctx.save();
-        ctx.translate(rand() * width, rand() * height);
-        ctx.rotate(rand() * Math.PI);
-        ctx.globalAlpha = 0.12 + rand() * 0.3;
-        ctx.fillStyle = CONFETTI_COLORS[Math.floor(rand() * CONFETTI_COLORS.length)];
-        if (rand() < 0.5) {
-            ctx.fillRect(-6, -2.5, 12, 5);
-        } else {
-            ctx.beginPath();
-            ctx.arc(0, 0, 2 + rand() * 2.5, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        ctx.restore();
-    }
-}
-
 async function loadAvatar(url) {
     if (!url) return null;
     try {
@@ -106,63 +70,41 @@ async function loadAvatar(url) {
     }
 }
 
-// Rundes Profilbild mit farbigem Ring. Ohne Bild: Anfangsbuchstabe auf Farbfläche
-function drawAvatar(ctx, image, name, x, y, r, ringColors, ringWidth) {
-    const ring = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
-    ringColors.forEach((color, i) => ring.addColorStop(i / Math.max(ringColors.length - 1, 1), color));
-    ctx.beginPath();
-    ctx.arc(x, y, r + ringWidth, 0, Math.PI * 2);
-    ctx.fillStyle = ring;
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(x, y, r + 2, 0, Math.PI * 2);
-    ctx.fillStyle = C.bgBottom;
-    ctx.fill();
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.clip();
-    if (image) {
-        ctx.drawImage(image, x - r, y - r, r * 2, r * 2);
-    } else {
-        ctx.fillStyle = ringColors[0];
-        ctx.fillRect(x - r, y - r, r * 2, r * 2);
-        ctx.fillStyle = C.bgBottom;
-        ctx.font = `800 ${Math.round(r)}px Poppins`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(cleanName(name).charAt(0).toUpperCase(), x, y + r * 0.06);
+// Reihe aus Klappkärtchen wie auf alten Flughafentafeln, ein Zeichen pro Karte
+function drawFlaps(ctx, value, x, y, cells, { w = 36, h = 60, size = 38, color = B.text } = {}) {
+    const chars = Array.from(value);
+    const shown = chars.length > cells ? [...chars.slice(0, cells - 1), '…'] : chars;
+    for (let i = 0; i < cells; i++) {
+        const cx = x + i * w;
+        ctx.fillStyle = B.flapTop;
+        ctx.beginPath();
+        ctx.roundRect(cx + 1.5, y, w - 3, h, 4);
+        ctx.fill();
+        ctx.fillStyle = B.flapBottom;
+        ctx.beginPath();
+        ctx.roundRect(cx + 1.5, y + h / 2, w - 3, h / 2, [0, 0, 4, 4]);
+        ctx.fill();
+        if (shown[i] && shown[i] !== ' ') {
+            ctx.font = `700 ${size}px B612, Poppins`;
+            ctx.fillStyle = color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(shown[i], cx + w / 2, y + h / 2 + size * 0.36, w - 6);
+        }
+        // Spalt zwischen oberer und unterer Klappe
+        ctx.fillStyle = B.board;
+        ctx.fillRect(cx + 1.5, y + h / 2 - 1, w - 3, 2);
     }
-    ctx.restore();
 }
 
-function drawPill(ctx, text, x, y, { fill, color, font, padX = 14, height = 32 }) {
-    ctx.font = font;
-    const width = ctx.measureText(text).width + padX * 2;
-    ctx.beginPath();
-    ctx.roundRect(x - width / 2, y - height / 2, width, height, height / 2);
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.fillStyle = color;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, x, y + 1);
-}
-
-function countdownText(days) {
-    if (days === 0) return 'Heute!';
+function departureText(days) {
+    if (days === 0) return 'Boarding';
     if (days === 1) return 'Morgen';
-    return `in ${days} Tagen`;
-}
-
-function formatDate(day, month) {
-    return `${day}. ${MONTHS_SHORT[month - 1]}`;
+    return `In ${days} Tagen`;
 }
 
 /**
- * Zeichnet den Geburtstags-Zeitstrahl.
+ * Zeichnet die Geburtstage als Abflugtafel: Jeder fliegt an seinem Tag ins nächste Lebensjahr.
  * @param {object} data
  * @param {string} data.serverName
  * @param {{day:number, month:number, year:number}} data.today
@@ -171,200 +113,90 @@ function formatDate(day, month) {
  * @param {number} data.total
  */
 async function renderTimeline({ serverName, today, upcoming, monthCounts, total }) {
-    const W = 1600;
-    const H = 780;
+    const shown = upcoming.slice(0, 6);
+    const rows = Math.max(shown.length, 3);
+    const W = 1400;
+    const ROW = 80;
+    const TOP = 206;
+    const H = TOP + rows * ROW + 176;
+    const X = { photo: 48, date: 134, name: 372, age: 974, status: 1104 };
     const canvas = createCanvas(W, H);
     const ctx = canvas.getContext('2d');
 
-    const shown = upcoming.slice(0, 6);
-    const hero = shown[0];
-    const heroToday = hero?.daysUntil === 0;
-    const LINE_Y = 380;
-    const START_X = 120;
-    const HERO_X = 360;
+    const text = (value, x, y, font, color, align = 'left', maxWidth) => {
+        ctx.font = font;
+        ctx.fillStyle = color;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(maxWidth ? fitText(ctx, value, maxWidth) : value, x, y);
+    };
 
-    drawBackground(ctx, W, H, today.year * 400 + today.month * 32 + today.day, hero && {
-        x: HERO_X, y: LINE_Y, r: 420,
-        color: heroToday ? 'rgba(255, 201, 77, 0.30)' : 'rgba(255, 111, 174, 0.20)',
-    });
+    ctx.beginPath();
+    ctx.roundRect(0, 0, W, H, 18);
+    ctx.fillStyle = B.board;
+    ctx.fill();
 
     // Kopfzeile
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = C.pink;
-    ctx.font = '600 22px Poppins';
-    ctx.letterSpacing = '6px';
-    ctx.fillText('GEBURTSTAGE', 80, 82);
-    ctx.letterSpacing = '0px';
-    ctx.fillStyle = C.text;
-    ctx.font = '800 54px Poppins';
-    ctx.fillText(heroToday ? 'Heute wird gefeiert!' : 'Wer feiert als Nächstes?', 80, 146);
+    drawPlane(ctx, 84, 74, 36, B.amber);
+    text('Abflug', 142, 95, '700 60px B612', B.text);
+    text(cleanName(serverName), W - 48, 66, '700 28px B612, Poppins', B.text, 'right', 620);
+    const rest = upcoming.length - shown.length;
+    const count = `${total} ${total === 1 ? 'Geburtstag' : 'Geburtstage'} eingetragen`;
+    text(rest > 0 ? `${count}, ${rest} ${rest === 1 ? 'weiterer' : 'weitere'} in der Liste` : count, W - 48, 102, '400 22px B612', B.muted, 'right');
 
-    ctx.textAlign = 'right';
-    ctx.fillStyle = C.muted;
-    ctx.font = '400 22px Poppins';
-    ctx.fillText(fitText(ctx, cleanName(serverName), 520), W - 80, 82);
-    ctx.font = '600 22px Poppins';
-    ctx.fillStyle = C.text;
-    ctx.fillText(`${total} ${total === 1 ? 'Geburtstag' : 'Geburtstage'} eingetragen`, W - 80, 118);
-    if (upcoming.length > shown.length) {
-        ctx.fillStyle = C.muted;
-        ctx.font = '400 19px Poppins';
-        ctx.fillText(`Die nächsten ${shown.length} · alle weiteren in der Liste`, W - 80, 150);
+    ctx.fillStyle = B.line;
+    ctx.fillRect(48, 136, W - 96, 2);
+    for (const [label, x] of [['Datum', X.date], ['Passagier', X.name], ['Nach', X.age], ['Status', X.status]]) {
+        text(label, x + 2, 180, '400 22px B612', B.muted);
     }
 
-    if (!hero) {
-        ctx.textAlign = 'center';
-        ctx.fillStyle = C.text;
-        ctx.font = '700 44px Poppins';
-        ctx.fillText('Noch keine Geburtstage eingetragen', W / 2, LINE_Y);
-        ctx.fillStyle = C.muted;
-        ctx.font = '400 26px Poppins';
-        ctx.fillText('Klick unten auf „Geburtstag eintragen“ und sei der Erste.', W / 2, LINE_Y + 50);
-        drawMonthStrip(ctx, W, H, monthCounts, today.month);
-        return canvas.toBuffer('image/png');
-    }
-
-    // Zeitstrahl mit Pfeilspitze
-    const END_X = W - 70;
-    const line = ctx.createLinearGradient(START_X, 0, END_X, 0);
-    line.addColorStop(0, C.gold);
-    line.addColorStop(0.45, C.pink);
-    line.addColorStop(1, C.violet);
-    ctx.strokeStyle = line;
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(START_X, LINE_Y);
-    ctx.lineTo(END_X - 14, LINE_Y);
-    ctx.stroke();
-    ctx.fillStyle = C.violet;
-    ctx.beginPath();
-    ctx.moveTo(END_X + 6, LINE_Y);
-    ctx.lineTo(END_X - 18, LINE_Y - 14);
-    ctx.lineTo(END_X - 18, LINE_Y + 14);
-    ctx.closePath();
-    ctx.fill();
-
-    // "Heute"-Markierung am Anfang
-    ctx.beginPath();
-    ctx.arc(START_X, LINE_Y, 20, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 201, 77, 0.25)';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(START_X, LINE_Y, 10, 0, Math.PI * 2);
-    ctx.fillStyle = C.gold;
-    ctx.fill();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = C.gold;
-    ctx.font = '700 20px Poppins';
-    ctx.letterSpacing = '3px';
-    ctx.fillText('HEUTE', START_X, LINE_Y - 42);
-    ctx.letterSpacing = '0px';
-    ctx.fillStyle = C.muted;
-    ctx.font = '400 18px Poppins';
-    ctx.fillText(formatDate(today.day, today.month), START_X, LINE_Y + 50);
-
+    // Abflüge, unbesetzte Zeilen bleiben leer wie auf einer echten Tafel
+    const ageCells = shown.some(entry => entry.turning > 99) ? 3 : 2;
     const avatars = await Promise.all(shown.map(entry => loadAvatar(entry.avatarUrl)));
+    for (let i = 0; i < rows; i++) {
+        const y = TOP + i * ROW;
+        const entry = shown[i];
+        const color = entry?.daysUntil === 0 ? B.amber : B.text;
 
-    // Der Nächste: groß und hervorgehoben
-    const heroR = 104;
-    drawPill(ctx, formatDate(hero.day, hero.month), HERO_X, LINE_Y - heroR - 44, {
-        fill: heroToday ? C.gold : C.pink, color: C.bgBottom, font: '700 20px Poppins', height: 36, padX: 18,
-    });
-    drawAvatar(ctx, avatars[0], hero.name, HERO_X, LINE_Y, heroR, heroToday ? [C.gold, '#ffe9a8', C.gold] : [C.gold, C.pink, C.violet], 9);
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = C.text;
-    ctx.font = '700 36px Poppins';
-    ctx.fillText(fitText(ctx, cleanName(hero.name), 400), HERO_X, LINE_Y + heroR + 62);
-    ctx.fillStyle = heroToday ? C.gold : C.pink;
-    ctx.font = '800 28px Poppins';
-    const heroLine = heroToday ? 'Hat heute Geburtstag!' : countdownText(hero.daysUntil);
-    ctx.fillText(hero.turning ? `${heroLine}  ·  wird ${hero.turning}` : heroLine, HERO_X, LINE_Y + heroR + 102);
-
-    // Die Nächsten danach, gleichmäßig verteilt und kleiner
-    const rest = shown.slice(1);
-    if (rest.length) {
-        const from = 640;
-        const to = W - 170;
-        const step = rest.length === 1 ? 0 : Math.min((to - from) / (rest.length - 1), 250);
-        const slot = rest.length === 1 ? 240 : Math.min(step - 16, 220);
-        const r = rest.length > 3 ? 60 : 68;
-
-        rest.forEach((entry, i) => {
-            const x = from + step * i;
-            const color = entry.daysUntil === 0 ? C.gold : RING_COLORS[i % RING_COLORS.length];
-            drawPill(ctx, formatDate(entry.day, entry.month), x, LINE_Y - r - 36, {
-                fill: C.faint, color: C.text, font: '600 17px Poppins', height: 30,
-            });
-            drawAvatar(ctx, avatars[i + 1], entry.name, x, LINE_Y, r, [color, color], 5);
-
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'alphabetic';
-            ctx.fillStyle = C.text;
-            ctx.font = '600 23px Poppins';
-            ctx.fillText(fitText(ctx, cleanName(entry.name), slot), x, LINE_Y + r + 44);
-            ctx.fillStyle = entry.daysUntil === 0 ? C.gold : C.muted;
-            ctx.font = `${entry.daysUntil <= 1 ? 700 : 400} 19px Poppins`;
-            ctx.fillText(countdownText(entry.daysUntil), x, LINE_Y + r + 74);
-            if (entry.turning) {
-                ctx.fillStyle = C.muted;
-                ctx.font = '400 17px Poppins';
-                ctx.fillText(`wird ${entry.turning}`, x, LINE_Y + r + 100);
+        if (entry) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(X.photo, y, 60, 60, 4);
+            ctx.clip();
+            if (avatars[i]) {
+                ctx.drawImage(avatars[i], X.photo, y, 60, 60);
+            } else {
+                ctx.fillStyle = T.slate;
+                ctx.fillRect(X.photo, y, 60, 60);
+                text(cleanName(entry.name).charAt(0).toUpperCase(), X.photo + 30, y + 43, '700 36px B612, Poppins', B.text, 'center');
             }
-        });
+            ctx.restore();
+        }
+
+        const date = entry ? `${String(entry.day).padStart(2, '0')} ${MONTHS_SHORT[entry.month - 1]}` : '';
+        const empty = !shown.length && i === 0 ? 'Niemand gebucht' : '';
+        drawFlaps(ctx, date, X.date, y, 6, { color });
+        drawFlaps(ctx, entry ? cleanName(entry.name) : empty, X.name, y, 16, { color });
+        drawFlaps(ctx, entry?.turning ? String(entry.turning).padStart(ageCells, ' ') : '', X.age, y, ageCells, { color });
+        if (entry) text(departureText(entry.daysUntil), X.status, y + 43, `${entry.daysUntil <= 1 ? 700 : 400} 34px B612`, entry.daysUntil <= 1 ? B.amber : B.text);
     }
 
-    drawMonthStrip(ctx, W, H, monthCounts, today.month);
-    return canvas.toBuffer('image/png');
-}
-
-// Mini-Diagramm unten: Wie viele Geburtstage fallen in welchen Monat?
-function drawMonthStrip(ctx, W, H, monthCounts, currentMonth) {
-    const top = H - 128;
-    const left = 80;
-    const right = W - 80;
-
-    ctx.fillStyle = C.faint;
-    ctx.fillRect(left, top - 26, right - left, 1);
-
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = C.muted;
-    ctx.font = '600 16px Poppins';
-    ctx.letterSpacing = '3px';
-    ctx.fillText('GEBURTSTAGE PRO MONAT', left, top + 4);
-    ctx.letterSpacing = '0px';
-
-    const chartLeft = left + 300;
-    const colW = (right - chartLeft) / 12;
-    const barMax = 54;
-    const baseY = top + 52;
-    const max = Math.max(...monthCounts, 1);
-
-    monthCounts.forEach((count, i) => {
-        const x = chartLeft + colW * i + colW / 2;
-        const isCurrent = i + 1 === currentMonth;
-        const barW = Math.min(colW * 0.5, 44);
-        const h = count ? Math.max(8, (count / max) * barMax) : 3;
-
-        ctx.beginPath();
-        ctx.roundRect(x - barW / 2, baseY - h, barW, h, Math.min(6, h / 2));
-        ctx.fillStyle = isCurrent ? C.gold : count ? 'rgba(155, 123, 255, 0.75)' : C.faint;
-        ctx.fill();
-
-        ctx.textAlign = 'center';
-        if (count) {
-            ctx.fillStyle = isCurrent ? C.gold : C.text;
-            ctx.font = '600 15px Poppins';
-            ctx.fillText(String(count), x, baseY - h - 8);
-        }
-        ctx.fillStyle = isCurrent ? C.gold : C.muted;
-        ctx.font = `${isCurrent ? 700 : 400} 16px Poppins`;
-        ctx.fillText(MONTH_LETTERS[i], x, baseY + 26);
+    // Wie viele Geburtstage fallen in welchen Monat?
+    const base = TOP + rows * ROW + 24;
+    ctx.fillStyle = B.line;
+    ctx.fillRect(48, base - 14, W - 96, 2);
+    text('Flüge pro', 48, base + 52, '400 22px B612', B.muted);
+    text('Monat', 48, base + 80, '400 22px B612', B.muted);
+    const step = (W - 48 - 200) / 12;
+    monthCounts.forEach((flights, i) => {
+        const x = 200 + step * i;
+        const current = i + 1 === today.month;
+        const digits = String(flights);
+        drawFlaps(ctx, flights ? digits.padStart(2, ' ') : '', x, base + 16, Math.max(2, digits.length), { w: 32, h: 52, size: 32, color: current ? B.amber : B.text });
+        text(MONTHS_SHORT[i], x + 32, base + 104, `${current ? 700 : 400} 21px B612`, current ? B.amber : B.muted, 'center');
     });
+
+    return canvas.toBuffer('image/png');
 }
 
 /**
